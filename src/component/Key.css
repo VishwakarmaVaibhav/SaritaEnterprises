@@ -1,0 +1,31 @@
+@keyframes slideUp {
+    from {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  
+  .underline-animation {
+    position: relative;
+    transition: color 0.3s;
+  }
+  
+  .underline-animation::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -4px;
+    left: 0;
+    background-color: white;
+    transition: width 0.3s;
+  }
+  
+  .underline-animation:hover::after {
+    width: 100%;
+  }
+  
