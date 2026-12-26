@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
 const TopNavbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const isHome = location.pathname === "/";
 
   useEffect(() => {
@@ -15,12 +16,43 @@ const TopNavbar = () => {
   }, []);
 
   const navLinks = [
-    { label: "About", href: isHome ? "#about" : "/#about" },
-    { label: "Projects", href: isHome ? "#projects" : "/#projects" },
-    { label: "Calculator", href: isHome ? "#calculator" : "/#calculator" },
-    { label: "Hardware", href: isHome ? "#hardware" : "/#hardware" },
-    { label: "Contact", href: isHome ? "#contact" : "/#contact" },
+    { label: "About", id: "about" },
+    { label: "Projects", id: "projects" },
+    { label: "Calculator", id: "calculator" },
+    { label: "Hardware", id: "hardware" },
+    { label: "Contact", id: "contact" },
   ];
+
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    if (isHome) {
+      if (window.__lenis) {
+        window.__lenis.scrollTo(0, { duration: 1.2 });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } else {
+      navigate("/");
+    }
+  };
+
+  const handleNavClick = (e, id) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    if (isHome) {
+      const el = document.getElementById(id);
+      if (el) {
+        if (window.__lenis) {
+          window.__lenis.scrollTo(el, { offset: -56, duration: 1.2 });
+        } else {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    } else {
+      navigate(`/#${id}`);
+    }
+  };
 
   const solidNav = isScrolled || !isHome;
 
@@ -33,19 +65,21 @@ const TopNavbar = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-14">
-        <Link
-          to="/"
+        <a
+          href="/"
+          onClick={handleLogoClick}
           className="text-lg font-semibold tracking-[0.14em]"
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
         >
           SARITA ENTERPRISES
-        </Link>
+        </a>
 
         <div className="hidden md:flex items-center space-x-8">
           {navLinks.map((item) => (
             <a
-              key={item.href}
-              href={item.href}
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => handleNavClick(e, item.id)}
               className={`text-xs uppercase tracking-[0.16em] font-medium transition ${
                 solidNav
                   ? "text-gray-700 hover:text-[#9A6B3A]"
@@ -70,9 +104,9 @@ const TopNavbar = () => {
         <div className="md:hidden bg-white text-[#141210] border-t border-gray-200 px-6 py-4 flex flex-col space-y-3 shadow-lg">
           {navLinks.map((item) => (
             <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => handleNavClick(e, item.id)}
               className="text-xs uppercase tracking-[0.16em] font-medium hover:text-[#9A6B3A]"
             >
               {item.label}

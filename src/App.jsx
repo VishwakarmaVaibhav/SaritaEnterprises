@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -21,6 +21,9 @@ const AnalyticsTracker = () => {
 };
 
 const SmoothScrollManager = () => {
+  const location = useLocation();
+  const lenisRef = useRef(null);
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.15,
@@ -28,6 +31,8 @@ const SmoothScrollManager = () => {
       smoothWheel: true,
     });
 
+    lenisRef.current = lenis;
+    window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time) => {
@@ -39,8 +44,34 @@ const SmoothScrollManager = () => {
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      if (window.__lenis === lenis) {
+        delete window.__lenis;
+      }
     };
   }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      const timer = setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          if (lenis) {
+            lenis.scrollTo(el, { offset: -56, duration: 1.2 });
+          } else {
+            el.scrollIntoView({ behavior: "smooth" });
+          }
+        }
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    }
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
 
   return null;
 };
