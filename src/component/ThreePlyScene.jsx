@@ -54,7 +54,7 @@ const createPlyEdgeTexture = (maxAniso) => {
   return tex;
 };
 
-const ThreePlyScene = () => {
+const ThreePlyScene = ({ triggerId = "#about" }) => {
   const mountRef = useRef(null);
 
   useEffect(() => {
@@ -65,9 +65,9 @@ const ThreePlyScene = () => {
     const height = container.clientHeight || 400;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 1.35, 4.3);
-    camera.lookAt(0, 0.05, 0);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 1.7, 6.0);
+    camera.lookAt(0, -0.05, 0);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(width, height);
@@ -134,22 +134,22 @@ const ThreePlyScene = () => {
       group.add(b);
     });
 
-    // Initial exploded/separated state before scrolling into #about
-    board1.position.set(-1.6, -0.55, 0.35);
-    board1.rotation.set(0.25, -0.85, -0.15);
+    // Initial exploded/separated state (kept safely inside camera frustum)
+    board1.position.set(-0.75, -0.35, 0.15);
+    board1.rotation.set(0.12, -0.55, -0.08);
 
-    board2.position.set(1.6, 0.35, -0.3);
-    board2.rotation.set(-0.2, 1.1, 0.18);
+    board2.position.set(0.75, 0.15, -0.15);
+    board2.rotation.set(-0.1, 0.7, 0.1);
 
-    board3.position.set(-0.9, 1.35, 0.45);
-    board3.rotation.set(0.3, -1.2, 0.25);
+    board3.position.set(-0.45, 0.65, 0.2);
+    board3.rotation.set(0.15, -0.75, 0.12);
 
-    group.rotation.y = -0.6;
+    group.rotation.y = -0.45;
 
     // GSAP ScrollTrigger: dramatic 3D joinery assembly on scroll
     const st = gsap.timeline({
       scrollTrigger: {
-        trigger: "#about",
+        trigger: triggerId,
         start: "top 90%",
         end: "bottom 35%",
         scrub: 0.8,
@@ -196,7 +196,7 @@ const ThreePlyScene = () => {
       }
       renderer.dispose();
     };
-  }, []);
+  }, [triggerId]);
 
   return <div ref={mountRef} className="w-full h-80 sm:h-96" />;
 };

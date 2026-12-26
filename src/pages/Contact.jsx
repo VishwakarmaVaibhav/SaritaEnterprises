@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Phone, Mail, MapPin, Hammer } from "lucide-react";
+import ThreePlyScene from "../component/ThreePlyScene";
+import WoodFrame from "../component/WoodFrame";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -161,14 +163,19 @@ const Contact = ({ prefillMessage = "" }) => {
               <span>Mira Road, Thane, Maharashtra</span>
             </p>
           </div>
+
+          <div className="mt-6">
+            <ThreePlyScene triggerId="#contact" />
+          </div>
         </div>
 
-        {/* Wooden Board Framed Form with Hammer Assembly */}
-        <div className="md:col-span-7 gsap-wood-board p-3.5 bg-gradient-to-br from-[#7B4F2B] via-[#5E3A1D] to-[#472A13] shadow-2xl border border-[#8E5E36]">
-          <form
-            onSubmit={handleSubmit}
-            className="bg-[#FFFDF9] border border-[#D8CBB8] p-6 sm:p-8 space-y-5 relative"
-          >
+        {/* Traditional Wooden Framed Form with Hammer Assembly */}
+        <div className="md:col-span-7 gsap-wood-board">
+          <WoodFrame>
+            <form
+              onSubmit={handleSubmit}
+              className="bg-[#FFFDF9] p-6 sm:p-8 space-y-5 relative"
+            >
             <div className="flex items-center justify-between border-b border-gray-200 pb-3 mb-2">
               <span className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold">
                 Project Enquiry
@@ -277,6 +284,7 @@ const Contact = ({ prefillMessage = "" }) => {
               )}
             </div>
           </form>
+          </WoodFrame>
         </div>
       </div>
     </section>

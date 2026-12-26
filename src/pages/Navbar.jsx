@@ -9,6 +9,7 @@ import Footer from "../component/Footer";
 import TopNavbar from "../component/TopNavbar";
 import ThreePlyScene from "../component/ThreePlyScene";
 import BudgetCalculator from "../component/BudgetCalculator";
+import WoodFrame from "../component/WoodFrame";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -246,19 +247,17 @@ function Layout() {
                 to={`/project/${project.slug}`}
                 className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col"
               >
-                {/* Wooden Frame + Matting */}
-                <div className="p-2.5 bg-gradient-to-br from-[#7B4F2B] via-[#603B1E] to-[#492C14]">
-                  <div className="p-1.5 bg-[#FAF7F2]">
-                    <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
-                      <img
-                        src={project.cover}
-                        alt={project.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
+                {/* Traditional Carved Wooden Frame + Matting */}
+                <WoodFrame>
+                  <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
+                    <img
+                      src={project.cover}
+                      alt={project.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
                   </div>
-                </div>
+                </WoodFrame>
 
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
@@ -291,10 +290,10 @@ function Layout() {
       {/* SQ. FT. BUDGET CALCULATOR */}
       <BudgetCalculator onSelectEstimate={setEstimateText} />
 
-      {/* HARDWARE STORE */}
+      {/* HARDWARE STORE + GOOGLE PROFILE PREVIEW */}
       <section id="hardware" className="py-16 bg-white border-t border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-7">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-6">
             <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-2">
               Hardware &amp; Electrical Shop
             </p>
@@ -308,11 +307,33 @@ function Layout() {
               Visit our Mira Road shop for door locks, hinges, modular kitchen
               channels, electrical fittings, adhesives, and tools.
             </p>
-            <div className="flex flex-wrap gap-6 text-sm text-[#141210] font-medium">
-              <span className="inline-flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#9A6B3A]" />
-                Mira Road, Thane
-              </span>
+
+            <div className="grid grid-cols-2 gap-3 text-xs font-semibold text-[#141210] mb-6">
+              {[
+                "Hinges & Channels",
+                "Locks & Handles",
+                "Kitchen Fittings",
+                "Electrical & Tools",
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="gsap-hardware-box p-3.5 bg-[#FAF7F2] border border-gray-200"
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-sm text-[#141210] font-medium">
+              <a
+                href="https://maps.app.goo.gl/JJab1cnMCcJhzHYEA"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#141210] text-white text-xs uppercase tracking-[0.16em] hover:bg-[#9A6B3A] transition"
+              >
+                <MapPin className="w-4 h-4" />
+                Open Google Profile
+              </a>
               <a
                 href="tel:9820622287"
                 className="inline-flex items-center gap-2 hover:text-[#9A6B3A]"
@@ -323,20 +344,19 @@ function Layout() {
             </div>
           </div>
 
-          <div className="md:col-span-5 grid grid-cols-2 gap-3 text-xs font-semibold text-[#141210]">
-            {[
-              "Hinges & Channels",
-              "Locks & Handles",
-              "Kitchen Fittings",
-              "Electrical & Tools",
-            ].map((item) => (
-              <div
-                key={item}
-                className="gsap-hardware-box p-4 bg-[#FAF7F2] border border-gray-200"
-              >
-                {item}
+          <div className="md:col-span-6">
+            <WoodFrame>
+              <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3814.9271857135254!2d72.87570194568522!3d19.287056562385956!2m3!1f0!2f0!3f0!3m2!1sen!2sin!4v1798303988783!5m2!1sen!2sin"
+                  title="Sarita Enterprises Electric and Hardware Store Google Map"
+                  className="w-full h-full border-0"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
               </div>
-            ))}
+            </WoodFrame>
           </div>
         </div>
       </section>

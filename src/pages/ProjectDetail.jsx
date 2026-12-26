@@ -6,6 +6,7 @@ import { ArrowLeft, MapPin, Building2, Ruler } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import TopNavbar from "../component/TopNavbar";
 import Footer from "../component/Footer";
+import WoodFrame from "../component/WoodFrame";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -111,11 +112,8 @@ const ProjectDetail = ({ forcedSlug }) => {
             const aspect = isWide ? "aspect-[16/10]" : "aspect-[4/5]";
 
             return (
-              <div
-                key={src}
-                className={`gsap-detail-photo ${colSpan} p-2.5 bg-gradient-to-br from-[#7B4F2B] via-[#603B1E] to-[#492C14] shadow-lg`}
-              >
-                <div className="p-1.5 bg-[#FAF7F2]">
+              <div key={src} className={`gsap-detail-photo ${colSpan}`}>
+                <WoodFrame>
                   <div className={`${aspect} overflow-hidden bg-gray-100`}>
                     <img
                       src={src}
@@ -124,7 +122,7 @@ const ProjectDetail = ({ forcedSlug }) => {
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                     />
                   </div>
-                </div>
+                </WoodFrame>
               </div>
             );
           })}
