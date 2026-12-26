@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./pages/Navbar.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
+import { WoodTransitionProvider } from "./component/WoodWindowTransition.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,17 +49,19 @@ const SmoothScrollManager = () => {
 const App = () => {
   return (
     <BrowserRouter>
-      <AnalyticsTracker />
-      <SmoothScrollManager />
-      <div className="bg-white relative">
-        <Routes>
-          <Route path="/" element={<Navbar />} />
-          <Route path="/project/:slug" element={<ProjectDetail />} />
-          <Route path="/Goyal" element={<ProjectDetail forcedSlug="goyal-residency" />} />
-          <Route path="/Sundar" element={<ProjectDetail forcedSlug="sundar-bhanwar" />} />
-          <Route path="/GreenValley" element={<ProjectDetail forcedSlug="sudarshan-sky-garden" />} />
-        </Routes>
-      </div>
+      <WoodTransitionProvider>
+        <AnalyticsTracker />
+        <SmoothScrollManager />
+        <div className="bg-white relative">
+          <Routes>
+            <Route path="/" element={<Navbar />} />
+            <Route path="/project/:slug" element={<ProjectDetail />} />
+            <Route path="/Goyal" element={<ProjectDetail forcedSlug="goyal-residency" />} />
+            <Route path="/Sundar" element={<ProjectDetail forcedSlug="sundar-bhanwar" />} />
+            <Route path="/GreenValley" element={<ProjectDetail forcedSlug="sudarshan-sky-garden" />} />
+          </Routes>
+        </div>
+      </WoodTransitionProvider>
     </BrowserRouter>
   );
 };

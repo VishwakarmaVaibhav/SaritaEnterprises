@@ -10,6 +10,7 @@ import TopNavbar from "../component/TopNavbar";
 import ThreePlyScene from "../component/ThreePlyScene";
 import BudgetCalculator from "../component/BudgetCalculator";
 import WoodFrame from "../component/WoodFrame";
+import { useWoodTransition } from "../component/WoodWindowTransition";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +21,7 @@ function Layout() {
   const mainRef = useRef(null);
   const trackRef = useRef(null);
   const projectsSectionRef = useRef(null);
+  const { openProjectWithWood } = useWoodTransition();
 
   const categories = ["All", "Residential", "Commercial", "Hospitality"];
   const filteredProjects =
@@ -202,10 +204,10 @@ function Layout() {
       <section
         id="projects"
         ref={projectsSectionRef}
-        className="py-12 md:py-16 bg-white overflow-hidden"
+        className="py-8 md:py-10 bg-white overflow-hidden"
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-gray-200 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-gray-200 mb-6">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-1">
                 Portfolio • Scroll to Explore
@@ -242,10 +244,15 @@ function Layout() {
             className="flex gap-8 w-max items-stretch pr-16"
           >
             {filteredProjects.map((project, idx) => (
-              <Link
+              <div
                 key={project.slug}
-                to={`/project/${project.slug}`}
-                className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col"
+                onClick={() => openProjectWithWood(project)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") openProjectWithWood(project);
+                }}
+                className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col cursor-pointer"
               >
                 {/* Traditional Carved Wooden Frame + Matting */}
                 <WoodFrame>
@@ -281,7 +288,7 @@ function Layout() {
                     <ArrowUpRight className="w-4 h-4 text-[#9A6B3A]" />
                   </div>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>
@@ -291,7 +298,7 @@ function Layout() {
       <BudgetCalculator onSelectEstimate={setEstimateText} />
 
       {/* HARDWARE STORE + GOOGLE PROFILE PREVIEW */}
-      <section id="hardware" className="py-16 bg-white border-t border-gray-200">
+      <section id="hardware" className="py-12 bg-white border-t border-gray-200">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-6">
             <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-2">
@@ -348,12 +355,12 @@ function Layout() {
             <WoodFrame>
               <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3814.9271857135254!2d72.87570194568522!3d19.287056562385956!2m3!1f0!2f0!3f0!3m2!1sen!2sin!4v1798303988783!5m2!1sen!2sin"
+                  src="https://maps.google.com/maps?q=SARITA+ENTERPRISES+ELECTRIC+AND+HARDWARE+STORE+Mira+Road+Thane&t=&z=16&ie=UTF8&iwloc=&output=embed"
                   title="Sarita Enterprises Electric and Hardware Store Google Map"
                   className="w-full h-full border-0"
                   allowFullScreen
                   loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
+                  referrerPolicy="no-referrer-when-downgrade"
                 />
               </div>
             </WoodFrame>
