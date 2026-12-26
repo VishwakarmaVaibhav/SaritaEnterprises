@@ -10,7 +10,6 @@ import TopNavbar from "../component/TopNavbar";
 import ThreePlyScene from "../component/ThreePlyScene";
 import BudgetCalculator from "../component/BudgetCalculator";
 import WoodFrame from "../component/WoodFrame";
-import { useWoodTransition } from "../component/WoodWindowTransition";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,7 +20,6 @@ function Layout() {
   const mainRef = useRef(null);
   const trackRef = useRef(null);
   const projectsSectionRef = useRef(null);
-  const { openProjectWithWood } = useWoodTransition();
 
   const categories = ["All", "Residential", "Commercial", "Hospitality"];
   const filteredProjects =
@@ -244,15 +242,10 @@ function Layout() {
             className="flex gap-8 w-max items-stretch pr-16"
           >
             {filteredProjects.map((project, idx) => (
-              <div
+              <Link
                 key={project.slug}
-                onClick={() => openProjectWithWood(project)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") openProjectWithWood(project);
-                }}
-                className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col cursor-pointer"
+                to={`/project/${project.slug}`}
+                className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col"
               >
                 {/* Traditional Carved Wooden Frame + Matting */}
                 <WoodFrame>
@@ -288,7 +281,7 @@ function Layout() {
                     <ArrowUpRight className="w-4 h-4 text-[#9A6B3A]" />
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
