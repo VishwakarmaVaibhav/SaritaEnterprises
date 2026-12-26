@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw source archives (served assets are in public/)
+SARITA ENTERPRISES.pdf
+sarita_enterprises_images_and_notes.zip

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "react"
 import { Home } from "lucide-react"
 
 const Logo = () => {

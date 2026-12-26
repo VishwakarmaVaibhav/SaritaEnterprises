@@ -1,14 +1,22 @@
 import React, { useState } from "react";
-import BlurText from "../component/BlurText";
+import { motion } from "framer-motion";
+import { Phone, Mail, MapPin } from "lucide-react";
 
-const Contact = () => {
+const Contact = ({ prefillMessage = "" }) => {
   const [data, setData] = useState({
     name: "",
     email: "",
     phone: "",
     message: "",
   });
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState(null);
+
+  React.useEffect(() => {
+    if (prefillMessage) {
+      setData((prev) => ({ ...prev, message: prefillMessage }));
+    }
+  }, [prefillMessage]);
 
   const handleChange = (e) => {
     setData({ ...data, [e.target.name]: e.target.value });
@@ -16,145 +24,185 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+    setStatus(null);
 
     const payload = [
       [data.name, data.email, data.phone, data.message, new Date().toLocaleString()],
     ];
-
-    console.log("Payload being sent:", payload);
 
     try {
       const response = await fetch(
         "https://v1.nocodeapi.com/vaibhavhascode/google_sheets/izxEVXZYQpDoFXQH?tabId=enquiry",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         }
       );
 
-      
-
-      const result = await response.text();
       if (!response.ok) {
-        console.error("Server responded with error:", result);
-        throw new Error(`HTTP ${response.status}: ${result}`);
+        throw new Error(`HTTP ${response.status}`);
       }
 
-      console.log("Form submitted successfully:", result);
-
       setData({ name: "", email: "", phone: "", message: "" });
+      setStatus("success");
     } catch (err) {
       console.error("Error submitting the form:", err.message);
-      alert("Failed to submit the form. Please check the console for more details.");
+      setStatus("error");
     } finally {
-      setIsSubmitted(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-900">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 w-full max-w-screen-lg">
-        {/* Left Content */}
-        <div className="flex flex-col justify-center items-center md:items-start">
-          <h1 className="text-white text-4xl font-bold mb-6 text-center md:text-center">
-            <BlurText
-              text="Contact Us & Get a Quote"
-              delay={150}
-              animateBy="words"
-              direction="top"
-              className="text-4xl mb-8"
-            />
-          </h1>
-          <p className="text-white text-lg items-center text-center md:text-center relative">
-            Reach out to us for your home contracting needs.
+    <section id="contact" className="py-20 bg-[#FAF7F2] text-[#141210] border-t border-gray-200">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-12 gap-12 items-start">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="md:col-span-5"
+        >
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B3A] font-semibold mb-3">
+            Contact Us
           </p>
-        </div>
+          <h2
+            className="text-4xl sm:text-5xl font-semibold text-[#141210] mb-4"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            Start Your Project
+          </h2>
+          <p className="text-[#4A423A] leading-relaxed mb-8">
+            Need carpentry work, a full turnkey interior, or hardware supplies?
+            Send us a message or call directly.
+          </p>
 
-        {/* Form Section */}
-        <div className="shadow-lg bg-gray-100 rounded-lg p-8 flex relative flex-col justify-center">
-          <form onSubmit={handleSubmit}>
-            <div className="mb-4">
-              <label htmlFor="name" className="block text-black font-semibold mb-2">
+          <div className="space-y-4 text-sm text-[#3A332C]">
+            <p className="flex items-center gap-3">
+              <Phone className="w-4 h-4 text-[#9A6B3A]" />
+              <a href="tel:9820622287" className="hover:text-[#9A6B3A] font-medium">
+                +91 98206 22287
+              </a>
+              <span>/</span>
+              <a href="tel:7977720731" className="hover:text-[#9A6B3A] font-medium">
+                +91 79777 20731
+              </a>
+            </p>
+            <p className="flex items-center gap-3">
+              <Mail className="w-4 h-4 text-[#9A6B3A]" />
+              <a
+                href="mailto:saritaenterprises7@gmail.com"
+                className="hover:text-[#9A6B3A] font-medium"
+              >
+                saritaenterprises7@gmail.com
+              </a>
+            </p>
+            <p className="flex items-center gap-3">
+              <MapPin className="w-4 h-4 text-[#9A6B3A]" />
+              <span>Mira Road, Thane, Maharashtra</span>
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.form
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="md:col-span-7 bg-[#FFFDF9] border border-[#DDD4C7] p-6 sm:p-8 space-y-5"
+        >
+          <div className="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label htmlFor="name" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
                 Name
               </label>
               <input
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Enter your full name"
-                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
                 value={data.name}
                 onChange={handleChange}
+                placeholder="Your name"
+                className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
               />
             </div>
 
-            <div className="mb-4">
-              <label htmlFor="email" className="block text-black font-semibold mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your email"
-                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-                value={data.email}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="phone" className="block text-black font-semibold mb-2">
-                Phone Number
+            <div>
+              <label htmlFor="phone" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
+                Phone
               </label>
               <input
                 type="tel"
                 id="phone"
                 name="phone"
-                placeholder="Enter your phone number"
-                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
                 value={data.phone}
                 onChange={handleChange}
+                placeholder="Phone number"
+                className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
               />
             </div>
+          </div>
 
-            <div className="mb-4">
-              <label htmlFor="message" className="block text-black font-semibold mb-2">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                placeholder="Describe your requirements"
-                className="w-full px-4 py-2 border text-black rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-32 resize-none"
-                required
-                value={data.message}
-                onChange={handleChange}
-              ></textarea>
-            </div>
+          <div>
+            <label htmlFor="email" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
+              Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              value={data.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
+            />
+          </div>
 
+          <div>
+            <label htmlFor="message" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
+              Project Details
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows="4"
+              required
+              value={data.message}
+              onChange={handleChange}
+              placeholder="Tell us about your home, office, or hardware requirement..."
+              className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
             <button
               type="submit"
-              className={`w-full py-2 px-4 rounded-md font-bold ${
-                isSubmitted
-                  ? "bg-green-500 text-white"
-                  : "bg-blue-500 text-white hover:bg-blue-600"
-              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
-              disabled={isSubmitted}
+              disabled={isSubmitting}
+              className="px-7 py-3 bg-[#141210] hover:bg-[#9A6B3A] text-[#F6F2EB] text-xs uppercase tracking-[0.2em] font-semibold transition disabled:opacity-60"
             >
-              {isSubmitted ? "Submitting..." : "Submit"}
+              {isSubmitting ? "Sending..." : "Send Message"}
             </button>
-          </form>
-        </div>
+
+            {status === "success" && (
+              <span className="text-sm text-green-700 font-medium">
+                Thank you. We will get back to you soon.
+              </span>
+            )}
+            {status === "error" && (
+              <span className="text-sm text-red-700 font-medium">
+                Could not send. Please call us directly.
+              </span>
+            )}
+          </div>
+        </motion.form>
       </div>
-    </div>
+    </section>
   );
 };
 

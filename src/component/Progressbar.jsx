@@ -20,7 +20,7 @@ const ScrollProgressBar = () => {
       {/* Scroll Progress Line */}
       <div
         style={{ width: `${scrollPercentage}%` }}
-        className="fixed top-0 left-0 h-1 bg-blue-500 transition-all duration-100 z-50"
+        className="fixed top-0 left-0 h-1 bg-white transition-all duration-100 z-1"
       ></div>
       {/* Dummy Content */}
      

@@ -1,11 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Masonry from "../component/Masonry";
-import { Route, Router } from "react-router-dom";
 import Sidebar from "../component/Sidebar";
-import BlurText from "../component/BlurText";
 import Squares from "../component/Square";
 
-const data = [
+// Cloudinary Image Data
+const cloudinaryImages = [
   { id: 1, image: "https://picsum.photos/id/10/200/300", height: 400 },
   { id: 2, image: "https://picsum.photos/id/14/200/300", height: 300 },
   { id: 3, image: "https://picsum.photos/id/15/200/300", height: 300 },
@@ -19,28 +19,32 @@ const data = [
 ];
 
 const Goyal = () => {
+  const [images, setImages] = useState([]);
+  const navigate = useNavigate();
+
   useEffect(() => {
     window.scrollTo(0, 0); // Scroll to top when component mounts
+    setImages(cloudinaryImages);
   }, []);
 
   return (
     <>
       <Sidebar />
-     
       <div className="ml-0 md:ml-[143px] text-white min-h-screen relative">
         {/* Background Animation */}
-       
         <div className="absolute inset-0 z-0 opacity-50 pointer-events-none">
           <Squares direction="left" speed={0.5} squareSize={90} />
         </div>
+
         {/* Header Section */}
-        <div className="pt-[7%] md:pt-[3%] pl-[3%] pr-[3%] z-10 " id="Header">
-          <a href="#video">
-            <h1 className="text-3xl md:text-4xl font-bold z-[1] text-white">
+        <div className="pt-[7%] md:pt-[3%] pl-[3%] pr-[3%] z-10" id="Header">
+          <Link to="/">
+            <h1 className="text-3xl md:text-4xl font-bold text-white hover:text-gray-300 transition">
               SARITA ENTERPRISES
             </h1>
-          </a>
+          </Link>
         </div>
+
         <header className="pt-[7%] md:pt-[3%] pl-[3%] pr-[3%] shadow-lg">
           <h1 className="text-4xl font-bold text-justify mb-4">
             Goyal Residency
@@ -56,7 +60,7 @@ const Goyal = () => {
           <h2 className="text-2xl font-semibold text-center mb-4">
             Explore Our Gallery
           </h2>
-          <Masonry data={data} />
+          {images.length > 0 ? <Masonry data={images} /> : <p>Loading images...</p>}
         </section>
 
         {/* Highlights Section */}
@@ -80,7 +84,10 @@ const Goyal = () => {
             Contact us today to book a site visit or get more information about
             Goyal Residency.
           </p>
-          <button className="px-6 py-3 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700">
+          <button
+            onClick={() => navigate("/#contact")}
+            className="px-6 py-3 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition"
+          >
             Contact Us
           </button>
         </section>
@@ -90,5 +97,3 @@ const Goyal = () => {
 };
 
 export default Goyal;
-
-
