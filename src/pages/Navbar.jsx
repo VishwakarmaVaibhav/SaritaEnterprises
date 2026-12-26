@@ -17,6 +17,8 @@ function Layout() {
   const [estimateText, setEstimateText] = useState("");
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const mainRef = useRef(null);
+  const trackRef = useRef(null);
+  const projectsSectionRef = useRef(null);
 
   const categories = ["All", "Residential", "Commercial", "Hospitality"];
   const filteredProjects =
@@ -48,22 +50,26 @@ function Layout() {
         },
       });
 
-      // Project cards glide in smoothly on scroll
-      gsap.fromTo(
-        ".gsap-project-card",
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.12,
-          ease: "power3.out",
+      // GSAP Horizontal Scroll for Portfolio
+      const track = trackRef.current;
+      const section = projectsSectionRef.current;
+      if (track && section) {
+        const getScrollAmount = () =>
+          Math.max(0, track.scrollWidth - window.innerWidth + 80);
+
+        gsap.to(track, {
+          x: () => -getScrollAmount(),
+          ease: "none",
           scrollTrigger: {
-            trigger: "#projects-grid",
-            start: "top 82%",
+            trigger: section,
+            start: "top 64px",
+            end: () => `+=${getScrollAmount()}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
           },
-        }
-      );
+        });
+      }
 
       // Hardware items slide in on scroll
       gsap.fromTo(
@@ -191,13 +197,17 @@ function Layout() {
         </div>
       </section>
 
-      {/* PROJECTS — WOODEN FRAMED ASYMMETRIC SHOWCASE */}
-      <section id="projects" className="py-16 md:py-24 bg-white">
+      {/* PROJECTS — GSAP HORIZONTAL SCROLL WOODEN-FRAMED SHOWCASE */}
+      <section
+        id="projects"
+        ref={projectsSectionRef}
+        className="py-12 md:py-16 bg-white overflow-hidden"
+      >
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-gray-200 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-gray-200 mb-8">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-1">
-                Portfolio
+                Portfolio • Scroll to Explore
               </p>
               <h2
                 className="text-3xl sm:text-4xl font-semibold text-[#141210]"
@@ -223,60 +233,57 @@ function Layout() {
               ))}
             </div>
           </div>
+        </div>
 
+        <div className="pl-6 lg:pl-10">
           <div
-            id="projects-grid"
-            className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start"
+            ref={trackRef}
+            className="flex gap-8 w-max items-stretch pr-16"
           >
-            {filteredProjects.map((project, idx) => {
-              const isFeature = idx % 3 === 0;
-              const colClass = isFeature ? "md:col-span-7" : "md:col-span-5";
-              const imgAspect = isFeature ? "aspect-[16/10]" : "aspect-[4/3]";
-
-              return (
-                <Link
-                  key={project.slug}
-                  to={`/project/${project.slug}`}
-                  className={`gsap-project-card ${colClass} group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-sm hover:shadow-xl overflow-hidden flex flex-col`}
-                >
-                  {/* Wooden Frame + Matting */}
-                  <div className="p-2.5 bg-gradient-to-br from-[#7B4F2B] via-[#603B1E] to-[#492C14]">
-                    <div className="p-1.5 bg-[#FAF7F2]">
-                      <div className={`relative ${imgAspect} overflow-hidden bg-gray-100`}>
-                        <img
-                          src={project.cover}
-                          alt={project.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      </div>
+            {filteredProjects.map((project, idx) => (
+              <Link
+                key={project.slug}
+                to={`/project/${project.slug}`}
+                className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col"
+              >
+                {/* Wooden Frame + Matting */}
+                <div className="p-2.5 bg-gradient-to-br from-[#7B4F2B] via-[#603B1E] to-[#492C14]">
+                  <div className="p-1.5 bg-[#FAF7F2]">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
+                      <img
+                        src={project.cover}
+                        alt={project.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
                     </div>
                   </div>
+                </div>
 
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-[#9A6B3A] font-semibold mb-1">
-                        {project.category} • {project.location}
-                      </p>
-                      <h3
-                        className="text-2xl font-semibold text-[#141210] group-hover:text-[#9A6B3A] transition mb-1.5"
-                        style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                      >
-                        {project.title}
-                      </h3>
-                      <p className="text-sm text-gray-600 line-clamp-2">
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                      <span>{project.area}</span>
-                      <ArrowUpRight className="w-4 h-4 text-[#9A6B3A]" />
-                    </div>
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#9A6B3A] font-semibold mb-1">
+                      {String(idx + 1).padStart(2, "0")} • {project.category} •{" "}
+                      {project.location}
+                    </p>
+                    <h3
+                      className="text-2xl font-semibold text-[#141210] group-hover:text-[#9A6B3A] transition mb-1.5"
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                    >
+                      {project.title}
+                    </h3>
+                    <p className="text-sm text-gray-600 line-clamp-2">
+                      {project.summary}
+                    </p>
                   </div>
-                </Link>
-              );
-            })}
+
+                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                    <span>{project.area}</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#9A6B3A]" />
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

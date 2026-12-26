@@ -1,6 +1,9 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Phone, Mail, MapPin } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Phone, Mail, MapPin, Hammer } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Contact = ({ prefillMessage = "" }) => {
   const [data, setData] = useState({
@@ -11,12 +14,68 @@ const Contact = ({ prefillMessage = "" }) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState(null);
+  const sectionRef = useRef(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (prefillMessage) {
       setData((prev) => ({ ...prev, message: prefillMessage }));
     }
   }, [prefillMessage]);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 75%",
+          once: true,
+        },
+      });
+
+      // 1. Wooden board slides in to frame the form
+      tl.fromTo(
+        ".gsap-wood-board",
+        { x: 60, opacity: 0, scale: 0.96 },
+        { x: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }
+      );
+
+      // 2. Hammer swings down as each field is nailed into place
+      tl.fromTo(
+        ".gsap-hammer-icon",
+        { rotation: -45, scale: 0.8, opacity: 0 },
+        {
+          rotation: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.35,
+          ease: "back.out(2)",
+        },
+        "-=0.2"
+      )
+        .to(".gsap-hammer-icon", {
+          rotation: -38,
+          duration: 0.14,
+          repeat: 3,
+          yoyo: true,
+          ease: "power2.inOut",
+        })
+        .fromTo(
+          ".gsap-form-field",
+          { y: -22, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.45,
+            stagger: 0.14,
+            ease: "back.out(1.6)",
+          },
+          "<"
+        );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleChange = (e) => {
     setData({ ...data, [e.target.name]: e.target.value });
@@ -56,15 +115,13 @@ const Contact = ({ prefillMessage = "" }) => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-[#FAF7F2] text-[#141210] border-t border-gray-200">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-12 gap-12 items-start">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-          className="md:col-span-5"
-        >
+    <section
+      id="contact"
+      ref={sectionRef}
+      className="py-20 bg-[#FAF7F2] text-[#141210] border-t border-gray-200 overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-12 gap-12 items-center">
+        <div className="md:col-span-5">
           <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B3A] font-semibold mb-3">
             Contact Us
           </p>
@@ -74,7 +131,7 @@ const Contact = ({ prefillMessage = "" }) => {
           >
             Start Your Project
           </h2>
-          <p className="text-[#4A423A] leading-relaxed mb-8">
+          <p className="text-gray-600 leading-relaxed mb-8">
             Need carpentry work, a full turnkey interior, or hardware supplies?
             Send us a message or call directly.
           </p>
@@ -104,103 +161,123 @@ const Contact = ({ prefillMessage = "" }) => {
               <span>Mira Road, Thane, Maharashtra</span>
             </p>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.form
-          onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="md:col-span-7 bg-[#FFFDF9] border border-[#DDD4C7] p-6 sm:p-8 space-y-5"
-        >
-          <div className="grid sm:grid-cols-2 gap-5">
-            <div>
-              <label htmlFor="name" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
-                Name
+        {/* Wooden Board Framed Form with Hammer Assembly */}
+        <div className="md:col-span-7 gsap-wood-board p-3.5 bg-gradient-to-br from-[#7B4F2B] via-[#5E3A1D] to-[#472A13] shadow-2xl border border-[#8E5E36]">
+          <form
+            onSubmit={handleSubmit}
+            className="bg-[#FFFDF9] border border-[#D8CBB8] p-6 sm:p-8 space-y-5 relative"
+          >
+            <div className="flex items-center justify-between border-b border-gray-200 pb-3 mb-2">
+              <span className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold">
+                Project Enquiry
+              </span>
+              <div className="gsap-hammer-icon inline-flex items-center gap-1.5 text-[#7B4F2B] origin-bottom-right">
+                <Hammer className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div className="gsap-form-field">
+                <label
+                  htmlFor="name"
+                  className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2"
+                >
+                  Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  required
+                  value={data.name}
+                  onChange={handleChange}
+                  placeholder="Your name"
+                  className="w-full px-4 py-3 bg-[#FAF7F2] border border-[#D8CBB8] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
+                />
+              </div>
+
+              <div className="gsap-form-field">
+                <label
+                  htmlFor="phone"
+                  className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2"
+                >
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  required
+                  value={data.phone}
+                  onChange={handleChange}
+                  placeholder="Phone number"
+                  className="w-full px-4 py-3 bg-[#FAF7F2] border border-[#D8CBB8] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
+                />
+              </div>
+            </div>
+
+            <div className="gsap-form-field">
+              <label
+                htmlFor="email"
+                className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2"
+              >
+                Email
               </label>
               <input
-                type="text"
-                id="name"
-                name="name"
+                type="email"
+                id="email"
+                name="email"
                 required
-                value={data.name}
+                value={data.email}
                 onChange={handleChange}
-                placeholder="Your name"
-                className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
+                placeholder="you@example.com"
+                className="w-full px-4 py-3 bg-[#FAF7F2] border border-[#D8CBB8] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
               />
             </div>
 
-            <div>
-              <label htmlFor="phone" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
-                Phone
+            <div className="gsap-form-field">
+              <label
+                htmlFor="message"
+                className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2"
+              >
+                Project Details
               </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
                 required
-                value={data.phone}
+                value={data.message}
                 onChange={handleChange}
-                placeholder="Phone number"
-                className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
+                placeholder="Tell us about your home, office, or hardware requirement..."
+                className="w-full px-4 py-3 bg-[#FAF7F2] border border-[#D8CBB8] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
               />
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="email" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              required
-              value={data.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
-            />
-          </div>
+            <div className="gsap-form-field flex items-center justify-between gap-4">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-7 py-3 bg-[#141210] hover:bg-[#9A6B3A] text-[#F6F2EB] text-xs uppercase tracking-[0.2em] font-semibold transition disabled:opacity-60"
+              >
+                {isSubmitting ? "Sending..." : "Send Message"}
+              </button>
 
-          <div>
-            <label htmlFor="message" className="block text-xs uppercase tracking-[0.15em] text-[#4A423A] font-semibold mb-2">
-              Project Details
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              rows="4"
-              required
-              value={data.message}
-              onChange={handleChange}
-              placeholder="Tell us about your home, office, or hardware requirement..."
-              className="w-full px-4 py-3 bg-[#F6F2EB] border border-[#DDD4C7] text-[#141210] text-sm focus:outline-none focus:border-[#9A6B3A]"
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-7 py-3 bg-[#141210] hover:bg-[#9A6B3A] text-[#F6F2EB] text-xs uppercase tracking-[0.2em] font-semibold transition disabled:opacity-60"
-            >
-              {isSubmitting ? "Sending..." : "Send Message"}
-            </button>
-
-            {status === "success" && (
-              <span className="text-sm text-green-700 font-medium">
-                Thank you. We will get back to you soon.
-              </span>
-            )}
-            {status === "error" && (
-              <span className="text-sm text-red-700 font-medium">
-                Could not send. Please call us directly.
-              </span>
-            )}
-          </div>
-        </motion.form>
+              {status === "success" && (
+                <span className="text-sm text-green-700 font-medium">
+                  Thank you. We will get back to you soon.
+                </span>
+              )}
+              {status === "error" && (
+                <span className="text-sm text-red-700 font-medium">
+                  Could not send. Please call us directly.
+                </span>
+              )}
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   );

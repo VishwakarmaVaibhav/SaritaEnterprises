@@ -135,34 +135,34 @@ const ThreePlyScene = () => {
     });
 
     // Initial exploded/separated state before scrolling into #about
-    board1.position.set(-1.1, -0.38, 0.2);
-    board1.rotation.set(0, -0.35, 0);
+    board1.position.set(-1.6, -0.55, 0.35);
+    board1.rotation.set(0.25, -0.85, -0.15);
 
-    board2.position.set(1.2, 0.25, -0.15);
-    board2.rotation.set(0.08, 0.55, -0.05);
+    board2.position.set(1.6, 0.35, -0.3);
+    board2.rotation.set(-0.2, 1.1, 0.18);
 
-    board3.position.set(-0.6, 0.95, 0.25);
-    board3.rotation.set(-0.1, -0.6, 0.08);
+    board3.position.set(-0.9, 1.35, 0.45);
+    board3.rotation.set(0.3, -1.2, 0.25);
 
-    group.rotation.y = -0.35;
+    group.rotation.y = -0.6;
 
-    // GSAP ScrollTrigger: assemble the stack cleanly as you scroll to #about
+    // GSAP ScrollTrigger: dramatic 3D joinery assembly on scroll
     const st = gsap.timeline({
       scrollTrigger: {
         trigger: "#about",
-        start: "top 88%",
-        end: "center 52%",
-        scrub: 1,
+        start: "top 90%",
+        end: "bottom 35%",
+        scrub: 0.8,
       },
     });
 
     st.to(board1.position, { x: 0, y: -0.32, z: 0, ease: "power2.out" }, 0)
-      .to(board1.rotation, { x: 0, y: 0.05, z: 0, ease: "power2.out" }, 0)
-      .to(board2.position, { x: 0.06, y: -0.14, z: 0.04, ease: "power2.out" }, 0)
-      .to(board2.rotation, { x: 0, y: 0.24, z: 0, ease: "power2.out" }, 0)
-      .to(board3.position, { x: -0.04, y: 0.03, z: -0.02, ease: "power2.out" }, 0)
-      .to(board3.rotation, { x: 0, y: -0.14, z: 0, ease: "power2.out" }, 0)
-      .to(group.rotation, { y: 0.25, ease: "none" }, 0);
+      .to(board1.rotation, { x: 0, y: 0.12, z: 0, ease: "power2.out" }, 0)
+      .to(board2.position, { x: 0.06, y: -0.14, z: 0.04, ease: "power2.out" }, 0.08)
+      .to(board2.rotation, { x: 0, y: 0.36, z: 0, ease: "power2.out" }, 0.08)
+      .to(board3.position, { x: -0.04, y: 0.03, z: -0.02, ease: "power2.out" }, 0.16)
+      .to(board3.rotation, { x: 0, y: -0.18, z: 0, ease: "power2.out" }, 0.16)
+      .to(group.rotation, { y: 1.4, ease: "none" }, 0);
 
     const onResize = () => {
       if (!container) return;
