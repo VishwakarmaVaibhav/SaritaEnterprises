@@ -113,14 +113,18 @@ const ProjectDetail = ({ forcedSlug }) => {
             return (
               <div
                 key={src}
-                className={`gsap-detail-photo ${colSpan} ${aspect} overflow-hidden bg-gray-100 border border-gray-200 shadow-sm`}
+                className={`gsap-detail-photo ${colSpan} p-2.5 bg-gradient-to-br from-[#7B4F2B] via-[#603B1E] to-[#492C14] shadow-lg`}
               >
-                <img
-                  src={src}
-                  alt={`${project.title} - view ${idx + 1}`}
-                  loading="lazy"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                />
+                <div className="p-1.5 bg-[#FAF7F2]">
+                  <div className={`${aspect} overflow-hidden bg-gray-100`}>
+                    <img
+                      src={src}
+                      alt={`${project.title} - view ${idx + 1}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                </div>
               </div>
             );
           })}

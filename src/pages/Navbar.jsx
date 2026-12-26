@@ -137,12 +137,16 @@ function Layout() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="overflow-hidden aspect-[4/3] bg-gray-100 shadow-xl">
-              <img
-                src={PROJECTS[0].cover}
-                alt="Sundar Bhanwar Juhu Carpentry Work"
-                className="gsap-hero-img w-full h-[112%] object-cover -mt-[6%]"
-              />
+            <div className="p-3 bg-gradient-to-br from-[#7B4F2B] via-[#5E3A1D] to-[#472A13] shadow-2xl border border-[#8E5E36]">
+              <div className="p-2 bg-[#FAF7F2] border border-[#D8CBB8]">
+                <div className="overflow-hidden aspect-[4/3] bg-gray-100">
+                  <img
+                    src={PROJECTS[0].cover}
+                    alt="Sundar Bhanwar Juhu Carpentry Work"
+                    className="gsap-hero-img w-full h-[112%] object-cover -mt-[6%]"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -227,15 +231,20 @@ function Layout() {
                 <Link
                   key={project.slug}
                   to={`/project/${project.slug}`}
-                  className={`gsap-project-card ${colClass} group bg-white border border-gray-200 hover:border-[#9A6B3A] transition shadow-sm hover:shadow-xl overflow-hidden flex flex-col`}
+                  className={`gsap-project-card ${colClass} group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-sm hover:shadow-xl overflow-hidden flex flex-col`}
                 >
-                  <div className={`relative ${imgAspect} overflow-hidden bg-gray-100`}>
-                    <img
-                      src={project.cover}
-                      alt={project.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+                  {/* Wooden Frame + Matting */}
+                  <div className="p-2.5 bg-gradient-to-br from-[#7B4F2B] via-[#603B1E] to-[#492C14]">
+                    <div className="p-1.5 bg-[#FAF7F2]">
+                      <div className={`relative ${imgAspect} overflow-hidden bg-gray-100`}>
+                        <img
+                          src={project.cover}
+                          alt={project.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
