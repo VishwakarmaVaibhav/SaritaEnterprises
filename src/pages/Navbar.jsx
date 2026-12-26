@@ -26,9 +26,19 @@ function Layout() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Hero image subtle parallax on scroll
-      gsap.to(".gsap-hero-img", {
-        yPercent: 12,
+      // Hero entrance
+      gsap.from(".gsap-hero-text", {
+        y: 35,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: "power3.out",
+      });
+
+      // Full-bleed hero image parallax + zoom on scroll
+      gsap.to(".gsap-hero-bg", {
+        yPercent: 16,
+        scale: 1.08,
         ease: "none",
         scrollTrigger: {
           trigger: "#hero",
@@ -41,11 +51,11 @@ function Layout() {
       // Project cards glide in smoothly on scroll
       gsap.fromTo(
         ".gsap-project-card",
-        { y: 50, opacity: 0 },
+        { y: 60, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.7,
+          duration: 0.75,
           stagger: 0.12,
           ease: "power3.out",
           scrollTrigger: {
@@ -58,9 +68,9 @@ function Layout() {
       // Hardware items slide in on scroll
       gsap.fromTo(
         ".gsap-hardware-box",
-        { x: -30, opacity: 0 },
+        { y: 24, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
           duration: 0.6,
           stagger: 0.08,
@@ -84,43 +94,53 @@ function Layout() {
     >
       <TopNavbar />
 
-      {/* HERO */}
-      <section id="hero" className="pt-20 pb-14 md:pt-24 md:pb-20 bg-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6">
+      {/* FULL-BLEED ARCHITECTURAL HERO */}
+      <section
+        id="hero"
+        className="relative min-h-[92vh] flex items-end pb-16 md:pb-24 pt-28 overflow-hidden bg-[#141210]"
+      >
+        <img
+          src={PROJECTS[0].cover}
+          alt="Sundar Bhanwar Juhu Carpentry Interior"
+          className="gsap-hero-bg absolute inset-0 w-full h-[115%] object-cover -top-[5%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full">
+          <div className="max-w-2xl">
             <h1
-              className="text-4xl sm:text-5xl lg:text-[4rem] font-semibold leading-[1.06] text-[#141210] mb-5"
+              className="gsap-hero-text text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold leading-[1.03] text-white mb-5"
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
             >
               Carpentry &amp;{" "}
-              <span className="italic font-normal text-[#9A6B3A]">Turnkey</span>{" "}
-              Interior Work.
+              <span className="italic font-normal text-[#E0B284]">Turnkey</span>{" "}
+              Interiors.
             </h1>
 
-            <p className="text-base text-gray-600 leading-relaxed max-w-lg mb-7">
+            <p className="gsap-hero-text text-base sm:text-lg text-gray-200 leading-relaxed max-w-xl mb-8">
               We build custom woodwork, modular furniture, and complete interiors
               for homes, offices, and hotels across Mumbai &amp; Thane — backed
               by our hardware and electrical store in Mira Road.
             </p>
 
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="gsap-hero-text flex flex-wrap items-center gap-6">
               <a
                 href="#projects"
-                className="px-6 py-3 bg-[#141210] hover:bg-[#9A6B3A] text-white text-xs uppercase tracking-[0.18em] font-semibold transition inline-flex items-center gap-2"
+                className="px-7 py-3.5 bg-[#C89B6E] hover:bg-[#b58657] text-[#141210] text-xs uppercase tracking-[0.18em] font-bold transition inline-flex items-center gap-2"
               >
                 See Our Work
                 <ArrowUpRight className="w-4 h-4" />
               </a>
               <a
                 href="#calculator"
-                className="text-sm font-medium text-[#141210] border-b border-[#141210] pb-0.5 hover:text-[#9A6B3A] hover:border-[#9A6B3A] transition"
+                className="text-sm font-medium text-white border-b border-white/70 pb-0.5 hover:text-[#E0B284] hover:border-[#E0B284] transition"
               >
                 Budget Calculator
               </a>
               <a
                 href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
                 download="Sarita-Enterprises-Portfolio.pdf"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9A6B3A] hover:text-[#141210] transition"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E0B284] hover:text-white transition"
               >
                 <Download className="w-4 h-4" />
                 Portfolio PDF
@@ -128,25 +148,11 @@ function Layout() {
               <button
                 type="button"
                 onClick={() => setPdfPreviewOpen(true)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#141210] transition"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-200 hover:text-white transition"
               >
                 <Eye className="w-4 h-4" />
                 Preview PDF
               </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="p-3 bg-gradient-to-br from-[#7B4F2B] via-[#5E3A1D] to-[#472A13] shadow-2xl border border-[#8E5E36]">
-              <div className="p-2 bg-[#FAF7F2] border border-[#D8CBB8]">
-                <div className="overflow-hidden aspect-[4/3] bg-gray-100">
-                  <img
-                    src={PROJECTS[0].cover}
-                    alt="Sundar Bhanwar Juhu Carpentry Work"
-                    className="gsap-hero-img w-full h-[112%] object-cover -mt-[6%]"
-                  />
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -185,7 +191,7 @@ function Layout() {
         </div>
       </section>
 
-      {/* PROJECTS — EDITORIAL ASYMMETRIC SHOWCASE */}
+      {/* PROJECTS — WOODEN FRAMED ASYMMETRIC SHOWCASE */}
       <section id="projects" className="py-16 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-gray-200 mb-12">
