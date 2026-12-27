@@ -11,6 +11,7 @@ import TopNavbar from "../component/TopNavbar";
 import ThreePlyScene from "../component/ThreePlyScene";
 import BudgetCalculator from "../component/BudgetCalculator";
 import WoodFrame from "../component/WoodFrame";
+import PaperToPerfection from "../component/PaperToPerfection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -179,10 +180,15 @@ function Layout() {
         </div>
       </section>
 
-      {/* ABOUT + THREE.JS 3D PLYWOOD STACK */}
+      {/* ABOUT + THREE.JS 3D PLYWOOD STACK (WARM WOOD VENEER FINISH) */}
       <section
         id="about"
-        className="py-16 md:py-20 bg-[#FAF7F2] border-y border-gray-200"
+        className="relative py-16 md:py-20 border-y border-[#D8CBB8] overflow-hidden"
+        style={{
+          backgroundColor: "#EFE5D6",
+          backgroundImage:
+            "radial-gradient(ellipse at 20% 20%, rgba(255,250,242,0.75) 0%, transparent 60%), linear-gradient(115deg, rgba(168,118,68,0.08) 0%, rgba(239,229,214,0.35) 50%, rgba(142,96,52,0.1) 100%)",
+        }}
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5">
@@ -368,6 +374,9 @@ function Layout() {
           </AnimatePresence>
         </div>
       </section>
+
+      {/* FROM PAPER TO PERFECTION — 3D CARPENTRY ROOM ON SCROLL */}
+      <PaperToPerfection />
 
       {/* SQ. FT. BUDGET CALCULATOR */}
       <BudgetCalculator onSelectEstimate={setEstimateText} />
