@@ -21,17 +21,18 @@ function Layout() {
   const mainRef = useRef(null);
   const trackRef = useRef(null);
   const projectsSectionRef = useRef(null);
-  const cardRefs = useRef([]);
+  const stRef = useRef(null);
 
   const goToProjectIndex = (targetIdx) => {
     const total = PROJECTS.length;
+    if (total <= 1 || !stRef.current) return;
     const clamped = Math.max(0, Math.min(total - 1, targetIdx));
-    setActiveProjectIdx(clamped);
-    const track = trackRef.current;
-    if (track && total > 1) {
-      const maxShift = Math.max(0, track.scrollWidth - window.innerWidth);
-      const targetX = -(maxShift * (clamped / (total - 1)));
-      gsap.to(track, { x: targetX, duration: 0.7, ease: "power3.out" });
+    const st = stRef.current;
+    const targetScrollY = st.start + (st.end - st.start) * (clamped / (total - 1));
+    if (window.__lenis) {
+      window.__lenis.scrollTo(targetScrollY, { duration: 0.85 });
+    } else {
+      window.scrollTo({ top: targetScrollY, behavior: "smooth" });
     }
   };
 
@@ -68,21 +69,24 @@ function Layout() {
         },
       });
 
-      // Smooth vertical-to-horizontal glide WITHOUT pin stickiness
+      // Smooth GSAP pinned horizontal scroll: first project centered, scrolls all projects, then continues vertical scroll
       const track = trackRef.current;
       const section = projectsSectionRef.current;
       if (track && section) {
         const getMaxShift = () =>
           Math.max(0, track.scrollWidth - window.innerWidth);
 
-        gsap.to(track, {
+        const tween = gsap.to(track, {
           x: () => -getMaxShift(),
           ease: "none",
           scrollTrigger: {
             trigger: section,
-            start: "top 85%",
-            end: "bottom 15%",
-            scrub: 0.6,
+            start: "center center",
+            end: () => `+=${Math.max(600, getMaxShift())}`,
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
+            scrub: 0.8,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               const total = PROJECTS.length;
@@ -94,6 +98,7 @@ function Layout() {
             },
           },
         });
+        stRef.current = tween.scrollTrigger;
       }
 
       // Hardware items slide in on scroll
@@ -272,20 +277,19 @@ function Layout() {
             />
           </svg>
 
-          {/* Edge-to-edge Horizontal Track moved smoothly by vertical scroll */}
+          {/* Horizontal Track — first project starts centered, glides through all projects */}
           <div
             ref={trackRef}
-            className="flex gap-3 md:gap-4 w-max items-center"
+            className="flex gap-4 md:gap-6 w-max items-center pl-[6vw] sm:pl-[20vw] md:pl-[25vw] lg:pl-[28vw] pr-[6vw] sm:pr-[20vw] md:pr-[25vw] lg:pr-[28vw]"
           >
             {PROJECTS.map((project, idx) => (
               <Link
                 key={project.slug}
-                ref={(el) => (cardRefs.current[idx] = el)}
                 to={`/project/${project.slug}`}
                 className={`w-[88vw] sm:w-[60vw] md:w-[50vw] lg:w-[44vw] h-[36vh] sm:h-[48vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-gray-100 transition-opacity duration-500 ${
                   idx === activeProjectIdx
                     ? "opacity-100"
-                    : "opacity-80 hover:opacity-100"
+                    : "opacity-75 hover:opacity-100"
                 }`}
               >
                 <img
