@@ -59,13 +59,19 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
       onSelectEstimate(summary);
     }
     const el = document.getElementById("contact");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) {
+      if (window.__lenis) {
+        window.__lenis.scrollTo(el, { offset: -56, duration: 1.2 });
+      } else {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }
   };
 
   return (
     <section
       id="calculator"
-      className="py-20 bg-[#141210] text-[#F6F2EB] border-t border-[#2A241E]"
+      className="py-16 md:py-20 bg-[#FAF7F2] text-[#141210] border-t border-gray-200"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-10">
         <motion.div
@@ -75,12 +81,12 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
           transition={{ duration: 0.55 }}
           className="mb-10"
         >
-          <p className="text-xs uppercase tracking-[0.22em] text-[#C89B6E] mb-2 inline-flex items-center gap-2">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#9A6B3A] font-semibold mb-2 inline-flex items-center gap-2">
             <Calculator className="w-4 h-4" />
             Interior Budget Calculator
           </p>
           <h2
-            className="text-3xl sm:text-4xl font-semibold text-[#F6F2EB]"
+            className="text-3xl sm:text-4xl font-semibold text-[#141210]"
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
           >
             Calculate Your House or Office Cost
@@ -89,9 +95,9 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
 
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Controls */}
-          <div className="lg:col-span-7 bg-[#1B1815] border border-[#2E2720] p-6 sm:p-8 space-y-7">
+          <div className="lg:col-span-7 bg-white border border-gray-200 shadow-sm p-6 sm:p-8 space-y-7">
             <div>
-              <label className="block text-xs uppercase tracking-[0.16em] text-[#A89B8C] mb-3">
+              <label className="block text-xs uppercase tracking-[0.16em] text-gray-500 font-semibold mb-3">
                 Property Type
               </label>
               <div className="grid grid-cols-3 gap-3">
@@ -102,8 +108,8 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
                     onClick={() => setPropertyType(key)}
                     className={`py-2.5 px-3 text-xs sm:text-sm font-medium border transition ${
                       propertyType === key
-                        ? "bg-[#C89B6E] text-[#141210] border-[#C89B6E]"
-                        : "bg-[#141210] text-[#D4C9BC] border-[#2E2720] hover:border-[#C89B6E]/50"
+                        ? "bg-[#141210] text-white border-[#141210]"
+                        : "bg-[#FAF7F2] text-gray-700 border-gray-200 hover:border-[#9A6B3A]"
                     }`}
                   >
                     {val.label}
@@ -114,10 +120,10 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs uppercase tracking-[0.16em] text-[#A89B8C]">
+                <label className="text-xs uppercase tracking-[0.16em] text-gray-500 font-semibold">
                   Area (Square Feet)
                 </label>
-                <span className="text-lg font-semibold text-[#C89B6E]">
+                <span className="text-lg font-semibold text-[#9A6B3A]">
                   {sqft.toLocaleString()} sq. ft.
                 </span>
               </div>
@@ -128,9 +134,9 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
                 step="50"
                 value={sqft}
                 onChange={(e) => setSqft(Number(e.target.value))}
-                className="w-full accent-[#C89B6E] cursor-pointer"
+                className="w-full accent-[#9A6B3A] cursor-pointer"
               />
-              <div className="flex justify-between text-[11px] text-[#7A6F64] mt-1">
+              <div className="flex justify-between text-[11px] text-gray-500 mt-1">
                 <span>400 sq. ft.</span>
                 <span>5,000 sq. ft.</span>
                 <span>10,000 sq. ft.</span>
@@ -138,7 +144,7 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-[0.16em] text-[#A89B8C] mb-3">
+              <label className="block text-xs uppercase tracking-[0.16em] text-gray-500 font-semibold mb-3">
                 Finish Quality
               </label>
               <div className="grid grid-cols-3 gap-3">
@@ -149,8 +155,8 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
                     onClick={() => setTier(t)}
                     className={`py-2.5 px-3 text-xs sm:text-sm font-medium border transition ${
                       tier === t
-                        ? "bg-[#C89B6E] text-[#141210] border-[#C89B6E]"
-                        : "bg-[#141210] text-[#D4C9BC] border-[#2E2720] hover:border-[#C89B6E]/50"
+                        ? "bg-[#141210] text-white border-[#141210]"
+                        : "bg-[#FAF7F2] text-gray-700 border-gray-200 hover:border-[#9A6B3A]"
                     }`}
                   >
                     {t}
@@ -160,7 +166,7 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-[0.16em] text-[#A89B8C] mb-3">
+              <label className="block text-xs uppercase tracking-[0.16em] text-gray-500 font-semibold mb-3">
                 Work Included
               </label>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -173,8 +179,8 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
                       onClick={() => toggleScope(s.id)}
                       className={`text-left px-4 py-3 text-sm border transition ${
                         active
-                          ? "bg-[#26211B] border-[#C89B6E] text-[#F6F2EB]"
-                          : "bg-[#141210] border-[#2E2720] text-[#8C7E70]"
+                          ? "bg-[#FAF7F2] border-[#9A6B3A] text-[#141210] font-medium"
+                          : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"
                       }`}
                     >
                       {s.label}
@@ -186,34 +192,38 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
           </div>
 
           {/* Live Output */}
-          <div className="lg:col-span-5 bg-[#1B1815] border border-[#C89B6E]/40 p-6 sm:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-white border border-[#D8CBB8] shadow-sm p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-[#A89B8C] mb-2">
+              <p className="text-xs uppercase tracking-[0.18em] text-gray-500 font-semibold mb-2">
                 Estimated Total Cost
               </p>
               <div
-                className="text-4xl sm:text-5xl font-semibold text-[#C89B6E] mb-2"
+                className="text-4xl sm:text-5xl font-semibold text-[#9A6B3A] mb-2"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
                 {formatINR(minBudget)} – {formatINR(maxBudget)}
               </div>
-              <p className="text-sm text-[#A89B8C] mb-6">
+              <p className="text-sm text-gray-600 mb-6">
                 Approx. ₹{Math.round(ratePerSqft).toLocaleString()} / sq. ft. •{" "}
                 {weeks}–{weeks + 3} weeks timeline
               </p>
 
-              <div className="border-t border-[#2E2720] pt-5 space-y-2.5 text-sm text-[#D4C9BC]">
+              <div className="border-t border-gray-200 pt-5 space-y-2.5 text-sm text-gray-700">
                 <div className="flex justify-between">
-                  <span className="text-[#8C7E70]">Property</span>
-                  <span>{PROPERTY_RATES[propertyType].label}</span>
+                  <span className="text-gray-500">Property</span>
+                  <span className="font-medium text-[#141210]">
+                    {PROPERTY_RATES[propertyType].label}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8C7E70]">Area</span>
-                  <span>{sqft.toLocaleString()} sq. ft.</span>
+                  <span className="text-gray-500">Area</span>
+                  <span className="font-medium text-[#141210]">
+                    {sqft.toLocaleString()} sq. ft.
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8C7E70]">Finish</span>
-                  <span>{tier}</span>
+                  <span className="text-gray-500">Finish</span>
+                  <span className="font-medium text-[#141210]">{tier}</span>
                 </div>
               </div>
             </div>
@@ -221,7 +231,7 @@ const BudgetCalculator = ({ onSelectEstimate }) => {
             <button
               type="button"
               onClick={handleGetQuote}
-              className="mt-8 w-full py-3.5 bg-[#C89B6E] hover:bg-[#B88858] text-[#141210] text-xs uppercase tracking-[0.2em] font-bold transition inline-flex items-center justify-center gap-2"
+              className="mt-8 w-full py-3.5 bg-[#141210] hover:bg-[#9A6B3A] text-white text-xs uppercase tracking-[0.2em] font-bold transition inline-flex items-center justify-center gap-2"
             >
               Get Exact Quote
               <ArrowRight className="w-4 h-4" />
