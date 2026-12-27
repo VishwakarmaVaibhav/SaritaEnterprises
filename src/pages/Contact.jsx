@@ -7,8 +7,9 @@ import WoodFrame from "../component/WoodFrame";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Replace with your Google reCAPTCHA v2 Site Key from https://www.google.com/recaptcha/admin/create
-const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
+const RECAPTCHA_SITE_KEY =
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
+  "6LdB_lEuAAAAAGYaLFRHl3ubtcG612bfe9pH3o-B";
 
 const Contact = ({ prefillMessage = "" }) => {
   const [data, setData] = useState({
