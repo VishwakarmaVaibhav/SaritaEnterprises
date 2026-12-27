@@ -156,13 +156,10 @@ const Contact = ({ prefillMessage = "" }) => {
           <div className="space-y-4 text-sm text-[#3A332C]">
             <p className="flex items-center gap-3">
               <Phone className="w-4 h-4 text-[#9A6B3A]" />
-              <a href="tel:9820622287" className="hover:text-[#9A6B3A] font-medium">
-                +91 98206 22287
-              </a>
-              <span>/</span>
-              <a href="tel:7977720731" className="hover:text-[#9A6B3A] font-medium">
-                +91 79777 20731
-              </a>
+              <span>
+                Store contact numbers are shown immediately after submitting the
+                enquiry form.
+              </span>
             </p>
             <p className="flex items-center gap-3">
               <Mail className="w-4 h-4 text-[#9A6B3A]" />
@@ -297,9 +294,21 @@ const Contact = ({ prefillMessage = "" }) => {
               </button>
 
               {status === "success" && (
-                <span className="text-sm text-green-700 font-medium">
-                  Thank you. We will get back to you soon.
-                </span>
+                <div className="text-sm text-green-800 bg-green-50 border border-green-200 px-4 py-3">
+                  <p className="font-semibold">
+                    Thank you! We will get back to you soon.
+                  </p>
+                  <p className="mt-1 text-xs text-green-900">
+                    Store Contact:{" "}
+                    <a href="tel:9321198514" className="font-bold underline">
+                      93211 98514
+                    </a>{" "}
+                    /{" "}
+                    <a href="tel:9152251247" className="font-bold underline">
+                      91522 51247
+                    </a>
+                  </p>
+                </div>
               )}
               {status === "captcha" && (
                 <span className="text-sm text-amber-700 font-medium">

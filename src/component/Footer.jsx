@@ -90,15 +90,9 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#C89B6E] shrink-0" />
-                <span>
-                  <a href="tel:9820622287" className="hover:text-[#C89B6E]">
-                    +91 98206 22287
-                  </a>{" "}
-                  /{" "}
-                  <a href="tel:7977720731" className="hover:text-[#C89B6E]">
-                    79777 20731
-                  </a>
-                </span>
+                <a href="/#contact" className="hover:text-[#C89B6E]">
+                  Submit enquiry form for store number
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#C89B6E] shrink-0" />

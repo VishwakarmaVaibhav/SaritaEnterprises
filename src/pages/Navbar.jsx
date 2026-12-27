@@ -335,11 +335,11 @@ function Layout() {
                 Open Google Profile
               </a>
               <a
-                href="tel:9820622287"
+                href="#contact"
                 className="inline-flex items-center gap-2 hover:text-[#9A6B3A]"
               >
                 <Phone className="w-4 h-4 text-[#9A6B3A]" />
-                98206 22287 / 79777 20731
+                Fill enquiry form for store contact
               </a>
             </div>
           </div>

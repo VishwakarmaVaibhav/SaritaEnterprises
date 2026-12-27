@@ -89,9 +89,10 @@ const Legal = ({ type = "terms" }) => {
                 5. Contact
               </h2>
               <p>
-                For questions regarding these terms, call{" "}
-                <a href="tel:9820622287" className="text-[#9A6B3A] underline">
-                  +91 98206 22287
+                For questions regarding these terms, please submit an enquiry via
+                our{" "}
+                <a href="/#contact" className="text-[#9A6B3A] underline">
+                  Contact Form
                 </a>{" "}
                 or email{" "}
                 <a
