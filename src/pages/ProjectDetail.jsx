@@ -7,27 +7,8 @@ import { ArrowLeft, MapPin, Building2, Ruler, X, ChevronLeft, ChevronRight } fro
 import { PROJECTS } from "../data/projects";
 import TopNavbar from "../component/TopNavbar";
 import Footer from "../component/Footer";
-import WoodFrame from "../component/WoodFrame";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const CHAPTER_NOTES = [
-  {
-    eyebrow: "Material & Joinery",
-    heading: "Built with marine-grade ply and seasoned timber.",
-    body: "Every cabinet, door frame, and wall panel is measured on-site and finished with tight mitered joints for long-term durability.",
-  },
-  {
-    eyebrow: "Surface & Finish",
-    heading: "Warm veneers, clean lines, and balanced proportions.",
-    body: "Carefully matched wood grains and architectural hardware bring a quiet, cohesive character to every room.",
-  },
-  {
-    eyebrow: "Turnkey Execution",
-    heading: "From raw site carpentry to final handover.",
-    body: "Coordinated end-to-end with lighting, electricals, and custom fittings so every detail aligns cleanly.",
-  },
-];
 
 const ProjectDetail = ({ forcedSlug }) => {
   const { slug } = useParams();
@@ -52,29 +33,46 @@ const ProjectDetail = ({ forcedSlug }) => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.utils.toArray(".gsap-story-item").forEach((el) => {
+      gsap.utils.toArray(".gsap-spread").forEach((spread) => {
         gsap.fromTo(
-          el,
-          { y: 50, opacity: 0 },
+          spread,
+          { y: 48, opacity: 0 },
           {
             y: 0,
             opacity: 1,
             duration: 0.85,
             ease: "power3.out",
             scrollTrigger: {
-              trigger: el,
+              trigger: spread,
               start: "top 86%",
             },
           }
         );
       });
 
-      gsap.utils.toArray(".gsap-story-parallax").forEach((el, i) => {
-        gsap.to(el, {
-          yPercent: i % 2 === 0 ? -5 : 5,
+      gsap.utils.toArray(".gsap-spread-title").forEach((title) => {
+        gsap.fromTo(
+          title,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: title,
+              start: "top 88%",
+            },
+          }
+        );
+      });
+
+      gsap.utils.toArray(".gsap-photo-float").forEach((photo, idx) => {
+        gsap.to(photo, {
+          y: idx % 2 === 0 ? -14 : 14,
           ease: "none",
           scrollTrigger: {
-            trigger: el,
+            trigger: photo,
             start: "top bottom",
             end: "bottom top",
             scrub: true,
@@ -86,18 +84,33 @@ const ProjectDetail = ({ forcedSlug }) => {
     return () => ctx.revert();
   }, [activeSlug]);
 
+  // Split images into Canva-style spreads:
+  // Spread 0: 5 images (2 left, 1 wide center, 2 right)
+  // Middle spreads: 5 images each (1 tall portrait + 2 wide + 2 square/post)
+  // Last spread: up to 3 images
+  const imgs = project.images;
+  const introImgs = imgs.slice(0, 5);
+  const remaining = imgs.slice(5);
+  const spreads = [];
+  for (let i = 0; i < remaining.length; i += 5) {
+    spreads.push({
+      offset: 5 + i,
+      items: remaining.slice(i, i + 5),
+    });
+  }
+
   const prevPhoto = (e) => {
     e.stopPropagation();
-    setGalleryIdx((i) => (i === 0 ? project.images.length - 1 : i - 1));
+    setGalleryIdx((i) => (i === 0 ? imgs.length - 1 : i - 1));
   };
 
   const nextPhoto = (e) => {
     e.stopPropagation();
-    setGalleryIdx((i) => (i === project.images.length - 1 ? 0 : i + 1));
+    setGalleryIdx((i) => (i === imgs.length - 1 ? 0 : i + 1));
   };
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-white text-[#141210]">
+    <div ref={containerRef} className="min-h-screen bg-[#EAE4DC] text-[#141210]">
       <TopNavbar />
 
       {/* Compact Sticky Project Bar Below Navbar on Scroll */}
@@ -108,7 +121,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed top-14 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E2D9CC] px-6 lg:px-10 h-10 flex items-center justify-between"
+            className="fixed top-14 left-0 right-0 z-40 bg-[#EAE4DC]/95 backdrop-blur-md border-b border-[#D4C9BC] px-6 lg:px-10 h-10 flex items-center justify-between"
           >
             <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 truncate">
@@ -118,13 +131,13 @@ const ProjectDetail = ({ forcedSlug }) => {
                 >
                   {project.title}
                 </span>
-                <span className="hidden sm:inline text-xs text-gray-500">
+                <span className="hidden sm:inline text-xs text-[#6E6359]">
                   • {project.location} • {project.area}
                 </span>
               </div>
               <button
                 onClick={() => navigate("/#contact")}
-                className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#9A6B3A] hover:text-[#141210] shrink-0"
+                className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#8A6D4F] hover:text-[#141210] shrink-0"
               >
                 Enquire
               </button>
@@ -133,120 +146,254 @@ const ProjectDetail = ({ forcedSlug }) => {
         )}
       </AnimatePresence>
 
-      {/* Project Header */}
-      <section ref={headerRef} className="max-w-7xl mx-auto px-6 lg:px-10 pt-24 pb-10">
-        <Link
-          to="/#projects"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-gray-500 hover:text-[#9A6B3A] transition font-semibold mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Projects
-        </Link>
-
-        <div className="flex flex-wrap items-center gap-3 mb-3">
-          <span className="px-3 py-1 text-xs font-bold uppercase tracking-widest bg-[#FAF7F2] text-[#9A6B3A] border border-[#E2D9CC]">
-            {project.category}
-          </span>
-          <span className="text-sm text-gray-600 inline-flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#9A6B3A]" />
-            {project.location}
-          </span>
+      {/* Top Back & Meta Bar */}
+      <div ref={headerRef} className="max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4C9BC] pb-3">
+          <Link
+            to="/#projects"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#6E6359] hover:text-[#141210] transition font-semibold"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Projects
+          </Link>
+          <div className="flex flex-wrap items-center gap-5 text-xs text-[#6E6359]">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#8A6D4F]" />
+              {project.location}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Ruler className="w-3.5 h-3.5 text-[#8A6D4F]" />
+              {project.area}
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-[#8A6D4F]" />
+              {project.partner}
+            </span>
+          </div>
         </div>
+      </div>
 
-        <h1
-          className="text-4xl md:text-6xl font-semibold text-[#141210] mb-4"
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-        >
-          {project.title}
-        </h1>
-        <p className="text-base sm:text-lg text-gray-600 max-w-3xl leading-relaxed mb-8">
-          {project.description}
-        </p>
+      {/* SPREAD 1: CANVA HERO COLLAGE (LEFT PORTRAITS + CENTER TITLE & WIDE + RIGHT PORTRAITS) */}
+      <section className="gsap-spread max-w-7xl mx-auto px-6 lg:px-10 pt-4 pb-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+          {/* Left Column: Small Landscape + Tall Portrait */}
+          <div className="md:col-span-3 flex flex-col gap-5">
+            {introImgs[0] && (
+              <div
+                onClick={() => setGalleryIdx(0)}
+                className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] cursor-pointer shadow-sm"
+              >
+                <img
+                  src={introImgs[0]}
+                  alt={`${project.title} 1`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            )}
+            {introImgs[1] && (
+              <div
+                onClick={() => setGalleryIdx(1)}
+                className="overflow-hidden bg-[#DCD4C8] flex-1 min-h-[260px] cursor-pointer shadow-sm"
+              >
+                <img
+                  src={introImgs[1]}
+                  alt={`${project.title} 2`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            )}
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-gray-200 py-5">
-          <div className="flex items-center gap-3">
-            <Ruler className="w-5 h-5 text-[#9A6B3A]" />
-            <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500">Scale</p>
-              <p className="font-semibold text-[#141210]">{project.area}</p>
+          {/* Center Column: Sarita Enterprises + Project Title + Description + Wide Landscape */}
+          <div className="md:col-span-6 flex flex-col justify-between text-center px-2 sm:px-4">
+            <div className="gsap-spread-title py-4">
+              <p className="text-xs uppercase tracking-[0.24em] text-[#8A6D4F] font-semibold mb-2">
+                Sarita Enterprises
+              </p>
+              <h1
+                className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#7A6855] mb-4 leading-tight"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                {project.title}
+              </h1>
+              <p className="text-sm sm:text-base text-[#5C5146] leading-relaxed max-w-lg mx-auto">
+                {project.description}
+              </p>
             </div>
+
+            {introImgs[2] && (
+              <div
+                onClick={() => setGalleryIdx(2)}
+                className="overflow-hidden bg-[#DCD4C8] aspect-[16/10] cursor-pointer shadow-md mt-4"
+              >
+                <img
+                  src={introImgs[2]}
+                  alt={`${project.title} 3`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-3">
-            <Building2 className="w-5 h-5 text-[#9A6B3A]" />
-            <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500">Executed With</p>
-              <p className="font-semibold text-[#141210]">{project.partner}</p>
-            </div>
-          </div>
-          <div className="flex items-center sm:justify-end">
-            <button
-              onClick={() => navigate("/#contact")}
-              className="px-5 py-2.5 bg-[#141210] hover:bg-[#9A6B3A] text-white text-xs uppercase tracking-[0.16em] font-semibold transition"
-            >
-              Enquire Now
-            </button>
+
+          {/* Right Column: Small Landscape + Tall Portrait */}
+          <div className="md:col-span-3 flex flex-col gap-5">
+            {introImgs[3] && (
+              <div
+                onClick={() => setGalleryIdx(3)}
+                className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] cursor-pointer shadow-sm"
+              >
+                <img
+                  src={introImgs[3]}
+                  alt={`${project.title} 4`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            )}
+            {introImgs[4] && (
+              <div
+                onClick={() => setGalleryIdx(4)}
+                className="overflow-hidden bg-[#DCD4C8] flex-1 min-h-[260px] cursor-pointer shadow-sm"
+              >
+                <img
+                  src={introImgs[4]}
+                  alt={`${project.title} 5`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Luxury Editorial Story-Scroll Showcase */}
-      <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-24 space-y-16 md:space-y-24">
-        {project.images.map((src, idx) => {
-          const note =
-            idx > 0 && idx % 2 === 0
-              ? CHAPTER_NOTES[Math.floor(idx / 2 - 1) % CHAPTER_NOTES.length]
-              : null;
-
-          const alignClass =
-            idx % 3 === 0
-              ? "max-w-5xl mx-auto"
-              : idx % 3 === 1
-              ? "md:w-[76%] mr-auto"
-              : "md:w-[76%] ml-auto";
+      {/* SUBSEQUENT CANVA SPREADS: GLIDING HEADING + TALL PORTRAIT + STACKED LANDSCAPES & POSTS */}
+      <div className="space-y-20 pb-24">
+        {spreads.map((spread, sIdx) => {
+          const items = spread.items;
+          const baseIdx = spread.offset;
+          const isReversed = sIdx % 2 === 1;
 
           return (
-            <React.Fragment key={src}>
-              {note && (
-                <div className="gsap-story-item max-w-2xl mx-auto text-center py-4 px-4 border-y border-[#E6DDD0] bg-[#FAF7F2]/60">
-                  <p className="text-[11px] uppercase tracking-[0.24em] text-[#9A6B3A] font-semibold mb-2">
-                    {note.eyebrow}
+            <section
+              key={baseIdx}
+              className="gsap-spread max-w-7xl mx-auto px-6 lg:px-10 pt-8 border-t border-[#D8CFC2]"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+                {/* Gliding Heading Column */}
+                <div
+                  className={`md:col-span-3 flex flex-col justify-between py-2 ${
+                    isReversed ? "md:order-3" : "md:order-1"
+                  }`}
+                >
+                  <p className="text-xs uppercase tracking-[0.22em] text-[#8A6D4F] font-semibold">
+                    Sarita Enterprises
                   </p>
-                  <h2
-                    className="text-2xl sm:text-3xl font-semibold text-[#141210] mb-2"
-                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                  >
-                    {note.heading}
-                  </h2>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                    {note.body}
+
+                  <div className="gsap-spread-title md:sticky md:top-32 my-6">
+                    <h2
+                      className="text-3xl sm:text-4xl font-semibold text-[#7A6855] leading-tight"
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                    >
+                      {project.title}
+                    </h2>
+                    <p className="text-xs uppercase tracking-[0.16em] text-[#8A6D4F] mt-2">
+                      {project.location}
+                    </p>
+                  </div>
+
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-[#8A6D4F]">
+                    Page {String(sIdx + 2).padStart(2, "0")}
                   </p>
                 </div>
-              )}
 
-              <div
-                className={`gsap-story-item ${alignClass} cursor-pointer`}
-                onClick={() => setGalleryIdx(idx)}
-              >
-                <div className="gsap-story-parallax">
-                  <WoodFrame>
-                    <div className="overflow-hidden bg-gray-100 max-h-[70vh] flex items-center justify-center">
+                {/* Tall Mobile / Portrait Feature Image */}
+                <div
+                  className={`md:col-span-4 ${
+                    isReversed ? "md:order-1" : "md:order-2"
+                  }`}
+                >
+                  {items[0] && (
+                    <div
+                      onClick={() => setGalleryIdx(baseIdx)}
+                      className="gsap-photo-float overflow-hidden bg-[#DCD4C8] h-full min-h-[380px] md:min-h-[520px] cursor-pointer shadow-sm"
+                    >
                       <img
-                        src={src}
-                        alt={`${project.title} - view ${idx + 1}`}
+                        src={items[0]}
+                        alt={`${project.title} ${baseIdx + 1}`}
                         loading="lazy"
-                        className="w-full h-full max-h-[68vh] object-cover hover:scale-[1.03] transition-transform duration-700"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                       />
                     </div>
-                  </WoodFrame>
+                  )}
                 </div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-gray-400 mt-3 text-right">
-                  {String(idx + 1).padStart(2, "0")} / {project.title} — Tap to Preview
-                </p>
+
+                {/* Right Stack: 2 Wide Landscapes + 2 Post/Square Photos */}
+                <div
+                  className={`md:col-span-5 flex flex-col gap-4 ${
+                    isReversed ? "md:order-2" : "md:order-3"
+                  }`}
+                >
+                  {items[1] && (
+                    <div
+                      onClick={() => setGalleryIdx(baseIdx + 1)}
+                      className="overflow-hidden bg-[#DCD4C8] aspect-[16/9] cursor-pointer shadow-sm"
+                    >
+                      <img
+                        src={items[1]}
+                        alt={`${project.title} ${baseIdx + 2}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                      />
+                    </div>
+                  )}
+                  {items[2] && (
+                    <div
+                      onClick={() => setGalleryIdx(baseIdx + 2)}
+                      className="overflow-hidden bg-[#DCD4C8] aspect-[16/9] cursor-pointer shadow-sm"
+                    >
+                      <img
+                        src={items[2]}
+                        alt={`${project.title} ${baseIdx + 3}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                      />
+                    </div>
+                  )}
+                  {(items[3] || items[4]) && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {items[3] && (
+                        <div
+                          onClick={() => setGalleryIdx(baseIdx + 3)}
+                          className="overflow-hidden bg-[#DCD4C8] aspect-square cursor-pointer shadow-sm"
+                        >
+                          <img
+                            src={items[3]}
+                            alt={`${project.title} ${baseIdx + 4}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                          />
+                        </div>
+                      )}
+                      {items[4] && (
+                        <div
+                          onClick={() => setGalleryIdx(baseIdx + 4)}
+                          className="overflow-hidden bg-[#DCD4C8] aspect-square cursor-pointer shadow-sm"
+                        >
+                          <img
+                            src={items[4]}
+                            alt={`${project.title} ${baseIdx + 5}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            </React.Fragment>
+            </section>
           );
         })}
-      </section>
+      </div>
 
       {/* Apple Photos / iOS Gallery Style Preview */}
       <AnimatePresence>
@@ -259,10 +406,9 @@ const ProjectDetail = ({ forcedSlug }) => {
             onClick={() => setGalleryIdx(null)}
             className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col justify-between select-none"
           >
-            {/* Top Bar */}
             <div className="flex items-center justify-between px-4 sm:px-8 h-14 text-white/90">
               <span className="text-xs font-medium tracking-wider">
-                {galleryIdx + 1} of {project.images.length}
+                {galleryIdx + 1} of {imgs.length}
               </span>
               <span className="text-xs font-semibold truncate max-w-[50%]">
                 {project.title}
@@ -276,7 +422,6 @@ const ProjectDetail = ({ forcedSlug }) => {
               </button>
             </div>
 
-            {/* Main Zoomed Photo */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="relative flex-1 flex items-center justify-center px-2 sm:px-12 overflow-hidden"
@@ -290,8 +435,8 @@ const ProjectDetail = ({ forcedSlug }) => {
               </button>
 
               <motion.img
-                key={project.images[galleryIdx]}
-                src={project.images[galleryIdx]}
+                key={imgs[galleryIdx]}
+                src={imgs[galleryIdx]}
                 alt={`${project.title} preview ${galleryIdx + 1}`}
                 initial={{ scale: 0.94, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -301,13 +446,9 @@ const ProjectDetail = ({ forcedSlug }) => {
                 dragConstraints={{ left: 0, right: 0 }}
                 onDragEnd={(_, info) => {
                   if (info.offset.x < -50) {
-                    setGalleryIdx((i) =>
-                      i === project.images.length - 1 ? 0 : i + 1
-                    );
+                    setGalleryIdx((i) => (i === imgs.length - 1 ? 0 : i + 1));
                   } else if (info.offset.x > 50) {
-                    setGalleryIdx((i) =>
-                      i === 0 ? project.images.length - 1 : i - 1
-                    );
+                    setGalleryIdx((i) => (i === 0 ? imgs.length - 1 : i - 1));
                   }
                 }}
                 className="max-h-[70vh] max-w-full object-contain rounded-lg shadow-2xl cursor-grab active:cursor-grabbing"
@@ -322,12 +463,11 @@ const ProjectDetail = ({ forcedSlug }) => {
               </button>
             </div>
 
-            {/* Apple Photos Style Bottom Thumbnail Scrubber */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="px-4 py-4 flex items-center gap-1.5 overflow-x-auto justify-start sm:justify-center bg-black/60 border-t border-white/10"
             >
-              {project.images.map((thumb, i) => (
+              {imgs.map((thumb, i) => (
                 <button
                   key={thumb}
                   onClick={() => setGalleryIdx(i)}

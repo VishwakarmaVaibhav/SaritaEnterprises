@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Phone, MapPin, Download, Eye, X } from "lucide-react";
+import { ArrowUpRight, Phone, MapPin, Download, Eye, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import Contact from "./Contact";
 import Footer from "../component/Footer";
@@ -22,6 +22,20 @@ function Layout() {
   const mainRef = useRef(null);
   const trackRef = useRef(null);
   const projectsSectionRef = useRef(null);
+  const stRef = useRef(null);
+
+  const goToProjectIndex = (targetIdx) => {
+    const total = filteredProjects.length;
+    if (total <= 1 || !stRef.current) return;
+    const clamped = Math.max(0, Math.min(total - 1, targetIdx));
+    const st = stRef.current;
+    const targetScrollY = st.start + (st.end - st.start) * (clamped / (total - 1));
+    if (window.__lenis) {
+      window.__lenis.scrollTo(targetScrollY, { duration: 0.9 });
+    } else {
+      window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+    }
+  };
 
   const categories = ["All", "Residential", "Commercial", "Hospitality"];
   const filteredProjects =
@@ -64,7 +78,7 @@ function Layout() {
         const getScrollAmount = () =>
           Math.max(0, track.scrollWidth - window.innerWidth);
 
-        gsap.to(track, {
+        const tween = gsap.to(track, {
           x: () => -getScrollAmount(),
           ease: "none",
           scrollTrigger: {
@@ -86,6 +100,7 @@ function Layout() {
             },
           },
         });
+        stRef.current = tween.scrollTrigger;
       }
 
       // Hardware items slide in on scroll
@@ -254,6 +269,26 @@ function Layout() {
 
         {/* Cinema Curved Stage */}
         <div className="relative w-full overflow-hidden bg-[#0E0C0A] py-2">
+          {/* Working Left & Right Arrow Buttons */}
+          <button
+            type="button"
+            onClick={() => goToProjectIndex(activeProjectIdx - 1)}
+            disabled={activeProjectIdx === 0}
+            aria-label="Previous project"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-white/90 hover:bg-[#C89B6E] text-[#141210] shadow-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => goToProjectIndex(activeProjectIdx + 1)}
+            disabled={activeProjectIdx === filteredProjects.length - 1}
+            aria-label="Next project"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-white/90 hover:bg-[#C89B6E] text-[#141210] shadow-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
           {/* Top Concave Cinema Curve + Metallic Shine Border */}
           <svg
             viewBox="0 0 1440 64"
