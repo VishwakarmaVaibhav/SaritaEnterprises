@@ -165,14 +165,14 @@ function Layout() {
                 See Our Work
                 <ArrowUpRight className="w-4 h-4" />
               </a>
-              <button
-                type="button"
-                onClick={() => setPdfPreviewOpen(true)}
+              <a
+                href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
+                download="Sarita-Enterprises-Portfolio.pdf"
                 className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-medium text-white/90 hover:text-[#E0B284] transition"
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5" />
                 Portfolio PDF
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -444,48 +444,6 @@ function Layout() {
 
       <Contact prefillMessage={estimateText} />
       <Footer />
-
-      {/* PDF PREVIEW MODAL */}
-      {pdfPreviewOpen && (
-        <div
-          onClick={() => setPdfPreviewOpen(false)}
-          className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full max-w-5xl h-[85vh] flex flex-col border border-gray-200 shadow-2xl"
-          >
-            <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200">
-              <span className="text-sm font-semibold text-[#141210]">
-                Sarita Enterprises — Portfolio PDF
-              </span>
-              <div className="flex items-center gap-4">
-                <a
-                  href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
-                  download="Sarita-Enterprises-Portfolio.pdf"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#141210] text-white text-xs font-semibold hover:bg-[#9A6B3A] transition"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Download
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setPdfPreviewOpen(false)}
-                  aria-label="Close PDF preview"
-                  className="text-gray-600 hover:text-black"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-            <iframe
-              src="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
-              title="Sarita Enterprises Portfolio PDF"
-              className="w-full flex-1"
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

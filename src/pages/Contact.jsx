@@ -273,37 +273,61 @@ const Contact = ({ prefillMessage = "" }) => {
               />
             </div>
 
-            <div className="gsap-form-field flex items-center justify-between gap-4">
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-7 py-3 bg-[#141210] hover:bg-[#9A6B3A] text-[#F6F2EB] text-xs uppercase tracking-[0.2em] font-semibold transition disabled:opacity-60"
-              >
-                {isSubmitting ? "Sending..." : "Send Message"}
-              </button>
+            <div className="gsap-form-field space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-7 py-3 bg-[#141210] hover:bg-[#9A6B3A] text-[#F6F2EB] text-xs uppercase tracking-[0.2em] font-semibold transition disabled:opacity-60"
+                >
+                  {isSubmitting ? "Sending..." : "Send Message"}
+                </button>
 
-              {status === "success" && (
-                <div className="text-sm text-green-800 bg-green-50 border border-green-200 px-4 py-3">
-                  <p className="font-semibold">
-                    Thank you! We will get back to you soon.
-                  </p>
-                  <p className="mt-1 text-xs text-green-900">
-                    Store Contact:{" "}
-                    <a href="tel:9321198514" className="font-bold underline">
-                      93211 98514
-                    </a>{" "}
-                    /{" "}
-                    <a href="tel:9152251247" className="font-bold underline">
-                      91522 51247
-                    </a>
-                  </p>
-                </div>
-              )}
-              {status === "error" && (
-                <span className="text-sm text-red-700 font-medium">
-                  Could not send. Please call us directly.
-                </span>
-              )}
+                {status === "success" && (
+                  <div className="text-sm text-green-800 bg-green-50 border border-green-200 px-4 py-3">
+                    <p className="font-semibold">
+                      Thank you! We will get back to you soon.
+                    </p>
+                    <p className="mt-1 text-xs text-green-900">
+                      Store Contact:{" "}
+                      <a href="tel:9321198514" className="font-bold underline">
+                        93211 98514
+                      </a>{" "}
+                      /{" "}
+                      <a href="tel:9152251247" className="font-bold underline">
+                        91522 51247
+                      </a>
+                    </p>
+                  </div>
+                )}
+                {status === "error" && (
+                  <span className="text-sm text-red-700 font-medium">
+                    Could not send. Please call us directly.
+                  </span>
+                )}
+              </div>
+
+              <p className="text-[11px] text-gray-500 leading-relaxed">
+                This site is protected by reCAPTCHA and the Google{" "}
+                <a
+                  href="https://policies.google.com/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#9A6B3A]"
+                >
+                  Privacy Policy
+                </a>{" "}
+                and{" "}
+                <a
+                  href="https://policies.google.com/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#9A6B3A]"
+                >
+                  Terms of Service
+                </a>{" "}
+                apply.
+              </p>
             </div>
           </form>
           </WoodFrame>
