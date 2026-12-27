@@ -143,9 +143,9 @@ function Layout() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/20" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full">
-          <div className="max-w-4xl">
+          <div className="max-w-5xl">
             <h1
-              className="gsap-hero-text text-4xl sm:text-5xl lg:text-[4rem] font-semibold leading-[1.05] text-white mb-5 md:whitespace-nowrap"
+              className="gsap-hero-text text-[1.65rem] sm:text-5xl lg:text-[4rem] font-semibold leading-[1.08] text-white mb-4 whitespace-nowrap"
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
             >
               Carpentry &amp;{" "}
@@ -167,17 +167,9 @@ function Layout() {
               </a>
               <a
                 href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
-                download="Sarita-Enterprises-Portfolio.pdf"
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-medium text-white/90 hover:text-[#E0B284] transition"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Portfolio PDF
-              </a>
-              <a
-                href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-medium text-white/80 hover:text-[#E0B284] transition"
+                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-medium text-white/90 hover:text-[#E0B284] transition"
               >
                 <Eye className="w-3.5 h-3.5" />
                 Preview PDF
