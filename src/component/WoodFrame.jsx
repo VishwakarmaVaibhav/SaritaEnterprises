@@ -1,26 +1,37 @@
 import React from "react";
 
+const CornerRosette = ({ className = "" }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={`pointer-events-none absolute w-4 h-4 text-[#D8B27A] opacity-90 z-10 ${className}`}
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M2 2h10c-4.5 0-8 3.5-8 8V2H2zm4 4c2.2 0 4 1.8 4 4-2.2 0-4-1.8-4-4z" />
+  </svg>
+);
+
 const WoodFrame = ({ children, className = "" }) => {
   return (
     <div
-      className={`relative p-[10px] shadow-[0_14px_30px_rgba(32,18,6,0.28)] ${className}`}
+      className={`relative p-[12px] rounded-[3px] overflow-hidden ${className}`}
       style={{
         background:
-          "linear-gradient(135deg, #6E4320 0%, #4E2C12 45%, #7A4B26 70%, #3E210C 100%)",
+          "linear-gradient(145deg, #7A4B25 0%, #4A2910 38%, #6B3F1D 68%, #381D09 100%)",
         boxShadow:
-          "inset 0 1px 0 rgba(255,225,185,0.28), inset 0 -2px 4px rgba(0,0,0,0.45), 0 12px 28px rgba(32,18,6,0.25)",
+          "inset 0 1px 0 rgba(255,224,182,0.32), inset 0 -2px 5px rgba(0,0,0,0.55), 0 14px 30px rgba(32,18,6,0.28)",
       }}
     >
-      {/* Mitered 45° corner joint lines */}
-      <span className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-b border-r border-black/35 rotate-45 -translate-x-1 -translate-y-1" />
-      <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-b border-l border-black/35 -rotate-45 translate-x-1 -translate-y-1" />
-      <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-t border-r border-black/35 -rotate-45 -translate-x-1 translate-y-1" />
-      <span className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-t border-l border-black/35 rotate-45 translate-x-1 translate-y-1" />
+      {/* Carved Traditional Corner Rosettes (contained neatly inside frame) */}
+      <CornerRosette className="top-1 left-1" />
+      <CornerRosette className="top-1 right-1 rotate-90" />
+      <CornerRosette className="bottom-1 right-1 rotate-180" />
+      <CornerRosette className="bottom-1 left-1 -rotate-90" />
 
-      {/* Inner Carved Molding + Brass Fillet */}
-      <div className="p-[3px] bg-[#3B200B] border border-[#C59B5F]/70">
+      {/* Inner Carved Molding + Warm Brass Bead */}
+      <div className="p-[3px] bg-[#361C09] border border-[#C59B5F]/75">
         {/* Museum Matting */}
-        <div className="p-2 bg-[#F8F4EC] shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]">
+        <div className="p-2 bg-[#F8F4EC] shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)]">
           {children}
         </div>
       </div>

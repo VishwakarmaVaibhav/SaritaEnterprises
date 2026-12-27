@@ -19,20 +19,19 @@ function Layout() {
   const [estimateText, setEstimateText] = useState("");
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const mainRef = useRef(null);
-  const scrollerRef = useRef(null);
+  const trackRef = useRef(null);
+  const projectsSectionRef = useRef(null);
   const cardRefs = useRef([]);
 
   const goToProjectIndex = (targetIdx) => {
     const total = PROJECTS.length;
     const clamped = Math.max(0, Math.min(total - 1, targetIdx));
     setActiveProjectIdx(clamped);
-    const card = cardRefs.current[clamped];
-    if (card) {
-      card.scrollIntoView({
-        behavior: "smooth",
-        inline: "center",
-        block: "nearest",
-      });
+    const track = trackRef.current;
+    if (track && total > 1) {
+      const maxShift = Math.max(0, track.scrollWidth - window.innerWidth);
+      const targetX = -(maxShift * (clamped / (total - 1)));
+      gsap.to(track, { x: targetX, duration: 0.7, ease: "power3.out" });
     }
   };
 
@@ -69,6 +68,34 @@ function Layout() {
         },
       });
 
+      // Smooth vertical-to-horizontal glide WITHOUT pin stickiness
+      const track = trackRef.current;
+      const section = projectsSectionRef.current;
+      if (track && section) {
+        const getMaxShift = () =>
+          Math.max(0, track.scrollWidth - window.innerWidth);
+
+        gsap.to(track, {
+          x: () => -getMaxShift(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 85%",
+            end: "bottom 15%",
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const total = PROJECTS.length;
+              const idx = Math.min(
+                total - 1,
+                Math.max(0, Math.round(self.progress * (total - 1)))
+              );
+              setActiveProjectIdx(idx);
+            },
+          },
+        });
+      }
+
       // Hardware items slide in on scroll
       gsap.fromTo(
         ".gsap-hardware-box",
@@ -90,24 +117,6 @@ function Layout() {
     return () => ctx.revert();
   }, []);
 
-  const handleHorizontalScroll = () => {
-    const container = scrollerRef.current;
-    if (!container) return;
-    const center = container.scrollLeft + container.clientWidth / 2;
-    let closestIdx = 0;
-    let minDist = Infinity;
-    cardRefs.current.forEach((card, idx) => {
-      if (!card) return;
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const dist = Math.abs(center - cardCenter);
-      if (dist < minDist) {
-        minDist = dist;
-        closestIdx = idx;
-      }
-    });
-    setActiveProjectIdx(closestIdx);
-  };
-
   return (
     <div
       ref={mainRef}
@@ -119,7 +128,7 @@ function Layout() {
       {/* FULL-BLEED ARCHITECTURAL HERO */}
       <section
         id="hero"
-        className="relative min-h-[86vh] md:min-h-[92vh] flex items-end pb-10 md:pb-14 pt-20 overflow-hidden bg-[#141210]"
+        className="relative min-h-[100svh] flex items-end pb-12 md:pb-16 pt-20 overflow-hidden bg-[#141210]"
       >
         <img
           src={PROJECTS[0].cover}
@@ -197,9 +206,10 @@ function Layout() {
         </div>
       </section>
 
-      {/* PROJECTS — SMOOTH CINEMA CURVED SHOWCASE (NO PIN STICKINESS, NO BLACK LINE) */}
+      {/* PROJECTS — SMOOTH VERTICAL-TO-HORIZONTAL CINEMA SHOWCASE */}
       <section
         id="projects"
+        ref={projectsSectionRef}
         className="py-10 md:py-14 bg-white overflow-hidden"
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10 mb-5 flex items-baseline justify-between">
@@ -214,7 +224,7 @@ function Layout() {
           </p>
         </div>
 
-        {/* Cinema Curved Stage (White background, zero straight black edge lines) */}
+        {/* Cinema Curved Stage (Full-bleed images, no side white padding) */}
         <div className="relative w-full overflow-hidden bg-white">
           {/* Working Left & Right Arrow Buttons */}
           <button
@@ -262,21 +272,20 @@ function Layout() {
             />
           </svg>
 
-          {/* Smooth Horizontal Scroll Strip — starts centered in the middle */}
+          {/* Edge-to-edge Horizontal Track moved smoothly by vertical scroll */}
           <div
-            ref={scrollerRef}
-            onScroll={handleHorizontalScroll}
-            className="flex gap-5 md:gap-7 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar items-center pl-[7vw] sm:pl-[19vw] md:pl-[23vw] lg:pl-[26vw] pr-[7vw] sm:pr-[19vw] md:pr-[23vw] lg:pr-[26vw]"
+            ref={trackRef}
+            className="flex gap-3 md:gap-4 w-max items-center"
           >
             {PROJECTS.map((project, idx) => (
               <Link
                 key={project.slug}
                 ref={(el) => (cardRefs.current[idx] = el)}
                 to={`/project/${project.slug}`}
-                className={`w-[86vw] sm:w-[62vw] md:w-[54vw] lg:w-[48vw] h-[34vh] sm:h-[48vh] md:h-[56vh] shrink-0 snap-center group relative overflow-hidden bg-gray-100 transition-all duration-500 ${
+                className={`w-[88vw] sm:w-[60vw] md:w-[50vw] lg:w-[44vw] h-[36vh] sm:h-[48vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-gray-100 transition-opacity duration-500 ${
                   idx === activeProjectIdx
-                    ? "opacity-100 scale-100"
-                    : "opacity-65 scale-[0.97] hover:opacity-95"
+                    ? "opacity-100"
+                    : "opacity-80 hover:opacity-100"
                 }`}
               >
                 <img
@@ -316,7 +325,7 @@ function Layout() {
           </svg>
         </div>
 
-        {/* Active Project Details Below the Bottom Curve */}
+        {/* Active Project Details Below the Bottom Curve (No Number) */}
         <div className="max-w-3xl mx-auto px-6 pt-3 text-center min-h-[116px]">
           <AnimatePresence mode="wait">
             {PROJECTS[activeProjectIdx] && (
@@ -328,7 +337,6 @@ function Layout() {
                 transition={{ duration: 0.25 }}
               >
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-1">
-                  {String(activeProjectIdx + 1).padStart(2, "0")} •{" "}
                   {PROJECTS[activeProjectIdx].category} •{" "}
                   {PROJECTS[activeProjectIdx].location}
                 </p>
