@@ -143,9 +143,9 @@ function Layout() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/20" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full">
-          <div className="max-w-xl">
+          <div className="max-w-4xl">
             <h1
-              className="gsap-hero-text text-4xl sm:text-5xl lg:text-[4.25rem] font-semibold leading-[1.03] text-white mb-3"
+              className="gsap-hero-text text-4xl sm:text-5xl lg:text-[4rem] font-semibold leading-[1.05] text-white mb-5 md:whitespace-nowrap"
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
             >
               Carpentry &amp;{" "}
@@ -153,8 +153,8 @@ function Layout() {
               Interiors.
             </h1>
 
-            <p className="gsap-hero-text text-sm sm:text-base text-gray-200/95 leading-relaxed max-w-md mb-5">
-              Custom woodwork and complete interiors across Mumbai &amp; Thane.
+            <p className="gsap-hero-text md:hidden text-sm text-gray-200/95 leading-relaxed max-w-md mb-5">
+              Custom woodwork and complete interiors.
             </p>
 
             <div className="gsap-hero-text flex flex-wrap items-center gap-5">
@@ -172,6 +172,15 @@ function Layout() {
               >
                 <Download className="w-3.5 h-3.5" />
                 Portfolio PDF
+              </a>
+              <a
+                href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-medium text-white/80 hover:text-[#E0B284] transition"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Preview PDF
               </a>
             </div>
           </div>
@@ -280,13 +289,13 @@ function Layout() {
           {/* Horizontal Track — first project starts centered, glides through all projects */}
           <div
             ref={trackRef}
-            className="flex gap-4 md:gap-6 w-max items-center pl-[6vw] sm:pl-[20vw] md:pl-[25vw] lg:pl-[28vw] pr-[6vw] sm:pr-[20vw] md:pr-[25vw] lg:pr-[28vw]"
+            className="flex gap-4 md:gap-6 w-max items-center pl-[4vw] sm:pl-[20vw] md:pl-[25vw] lg:pl-[28vw] pr-[4vw] sm:pr-[20vw] md:pr-[25vw] lg:pr-[28vw]"
           >
             {PROJECTS.map((project, idx) => (
               <Link
                 key={project.slug}
                 to={`/project/${project.slug}`}
-                className={`w-[88vw] sm:w-[60vw] md:w-[50vw] lg:w-[44vw] h-[36vh] sm:h-[48vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-gray-100 transition-opacity duration-500 ${
+                className={`w-[92vw] sm:w-[60vw] md:w-[50vw] lg:w-[44vw] h-[48vh] sm:h-[52vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-gray-100 transition-opacity duration-500 ${
                   idx === activeProjectIdx
                     ? "opacity-100"
                     : "opacity-75 hover:opacity-100"
