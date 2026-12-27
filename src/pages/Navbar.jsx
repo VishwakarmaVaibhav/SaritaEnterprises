@@ -144,7 +144,7 @@ function Layout() {
       {/* FULL-BLEED ARCHITECTURAL HERO */}
       <section
         id="hero"
-        className="relative min-h-[92vh] flex items-end pb-16 md:pb-24 pt-28 overflow-hidden bg-[#141210]"
+        className="relative min-h-[68vh] md:min-h-[76vh] flex items-end pb-10 md:pb-14 pt-20 overflow-hidden bg-[#141210]"
       >
         <img
           src={PROJECTS[0].cover}

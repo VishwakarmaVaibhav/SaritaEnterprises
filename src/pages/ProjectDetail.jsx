@@ -20,6 +20,17 @@ const ProjectDetail = ({ forcedSlug }) => {
 
   const [showStickyInfo, setShowStickyInfo] = useState(false);
   const [galleryIdx, setGalleryIdx] = useState(null);
+  const thumbRefs = useRef([]);
+
+  useEffect(() => {
+    if (galleryIdx !== null && thumbRefs.current[galleryIdx]) {
+      thumbRefs.current[galleryIdx].scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }, [galleryIdx]);
 
   const imgs = project.images;
   const introImgs = imgs.slice(0, 5);
@@ -478,11 +489,12 @@ const ProjectDetail = ({ forcedSlug }) => {
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className="px-4 py-4 flex items-center gap-1.5 overflow-x-auto justify-start sm:justify-center bg-black/60 border-t border-white/10"
+              className="px-[44vw] py-4 flex items-center gap-2 overflow-x-auto bg-black/60 border-t border-white/10 no-scrollbar"
             >
               {imgs.map((thumb, i) => (
                 <button
                   key={thumb}
+                  ref={(el) => (thumbRefs.current[i] = el)}
                   onClick={() => setGalleryIdx(i)}
                   className={`shrink-0 transition-all duration-200 overflow-hidden rounded-sm ${
                     i === galleryIdx
