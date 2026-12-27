@@ -253,12 +253,12 @@ function Layout() {
         </div>
 
         {/* Cinema Curved Stage */}
-        <div className="relative w-full overflow-hidden py-4">
+        <div className="relative w-full overflow-hidden bg-[#0E0C0A] py-2">
           {/* Top Concave Cinema Curve + Metallic Shine Border */}
           <svg
             viewBox="0 0 1440 64"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute top-0 left-0 w-full h-10 md:h-14 z-20"
+            className="pointer-events-none absolute top-0 left-0 w-full h-10 md:h-16 z-20"
             aria-hidden="true"
           >
             <defs>
@@ -279,31 +279,28 @@ function Layout() {
             />
           </svg>
 
-          {/* Horizontal Track — starts centered in the middle */}
+          {/* Horizontal Track — starts centered in the middle, frameless large cinema photos */}
           <div
             ref={trackRef}
-            className="flex gap-8 md:gap-12 w-max items-center pl-[calc(50vw-150px)] sm:pl-[calc(50vw-200px)] md:pl-[calc(50vw-230px)] pr-[calc(50vw-150px)] sm:pr-[calc(50vw-200px)] md:pr-[calc(50vw-230px)]"
+            className="flex gap-5 md:gap-7 w-max items-center pl-[7vw] sm:pl-[19vw] md:pl-[23vw] lg:pl-[26vw] pr-[7vw] sm:pr-[19vw] md:pr-[23vw] lg:pr-[26vw]"
           >
             {filteredProjects.map((project, idx) => (
               <Link
                 key={project.slug}
                 to={`/project/${project.slug}`}
-                className={`w-[300px] sm:w-[400px] md:w-[460px] shrink-0 group transition-all duration-500 ${
+                className={`w-[86vw] sm:w-[62vw] md:w-[54vw] lg:w-[48vw] h-[44vh] sm:h-[50vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-black transition-all duration-500 ${
                   idx === activeProjectIdx
-                    ? "scale-100 opacity-100"
-                    : "scale-95 opacity-75 hover:opacity-100"
+                    ? "opacity-100 scale-100"
+                    : "opacity-60 scale-[0.97] hover:opacity-90"
                 }`}
               >
-                <WoodFrame>
-                  <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
-                    <img
-                      src={project.cover}
-                      alt={project.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                </WoodFrame>
+                <img
+                  src={project.cover}
+                  alt={project.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/25 pointer-events-none" />
               </Link>
             ))}
           </div>
@@ -312,7 +309,7 @@ function Layout() {
           <svg
             viewBox="0 0 1440 64"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute bottom-0 left-0 w-full h-10 md:h-14 z-20"
+            className="pointer-events-none absolute bottom-0 left-0 w-full h-10 md:h-16 z-20"
             aria-hidden="true"
           >
             <defs>
