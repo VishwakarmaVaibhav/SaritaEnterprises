@@ -10,6 +10,7 @@ import Footer from "../component/Footer";
 import TopNavbar from "../component/TopNavbar";
 import BudgetCalculator from "../component/BudgetCalculator";
 import PaperToPerfection from "../component/PaperToPerfection";
+import WoodFrame from "../component/WoodFrame";
 
 const ThreePlyScene = lazy(() => import("../component/ThreePlyScene"));
 
