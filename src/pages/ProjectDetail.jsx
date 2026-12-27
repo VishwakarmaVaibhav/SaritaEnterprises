@@ -171,8 +171,8 @@ const ProjectDetail = ({ forcedSlug }) => {
       </AnimatePresence>
 
       {/* Top Back & Meta Bar */}
-      <div ref={headerRef} className="max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4C9BC] pb-3">
+      <div ref={headerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4C9BC] pb-2">
           <Link
             to="/#projects"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#6E6359] hover:text-[#141210] transition font-semibold"
@@ -180,7 +180,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             <ArrowLeft className="w-4 h-4" />
             Back to Projects
           </Link>
-          <div className="flex flex-wrap items-center gap-5 text-xs text-[#6E6359]">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#6E6359]">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-[#8A6D4F]" />
               {project.location}
@@ -197,15 +197,15 @@ const ProjectDetail = ({ forcedSlug }) => {
         </div>
       </div>
 
-      {/* SPREAD 1: CANVA HERO COLLAGE (MOBILE-OPTIMIZED + DESKTOP SPREAD) */}
-      <section className="gsap-spread max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 pb-12 md:pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-stretch">
+      {/* SPREAD 1: CANVA HERO COLLAGE (FITS CLEANLY ON SCREEN) */}
+      <section className="gsap-spread max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-3 pb-10 md:pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch md:h-[calc(100vh-140px)] md:max-h-[680px]">
           {/* Left Column: 2-up on mobile, stacked on desktop */}
-          <div className="md:col-span-3 grid grid-cols-2 md:flex md:flex-col gap-3 md:gap-5 order-2 md:order-1">
+          <div className="md:col-span-3 grid grid-cols-2 md:flex md:flex-col gap-3 md:gap-4 order-2 md:order-1 min-h-0">
             {introImgs[0] && (
               <div
                 onClick={() => setGalleryIdx(0)}
-                className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] cursor-pointer shadow-sm"
+                className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:h-[36%] cursor-pointer shadow-sm"
               >
                 <img
                   src={introImgs[0]}
@@ -217,7 +217,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             {introImgs[1] && (
               <div
                 onClick={() => setGalleryIdx(1)}
-                className="overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[260px] cursor-pointer shadow-sm"
+                className="overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:flex-1 min-h-0 cursor-pointer shadow-sm"
               >
                 <img
                   src={introImgs[1]}
@@ -228,19 +228,28 @@ const ProjectDetail = ({ forcedSlug }) => {
             )}
           </div>
 
-          {/* Center Column: Title first on mobile */}
-          <div className="md:col-span-6 flex flex-col justify-between text-center px-1 sm:px-4 order-1 md:order-2">
-            <div className="gsap-spread-title py-2 md:py-4">
-              <p className="text-xs uppercase tracking-[0.24em] text-[#8A6D4F] font-semibold mb-1.5">
+          {/* Center Column: Title with (Subtitle) on its own line + bottom image fitting in screen */}
+          <div className="md:col-span-6 flex flex-col justify-between text-center px-1 sm:px-4 order-1 md:order-2 min-h-0">
+            <div className="gsap-spread-title py-1 md:py-2">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#8A6D4F] font-semibold mb-1">
                 Sarita Enterprises
               </p>
               <h1
-                className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#7A6855] mb-3 leading-tight"
+                className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#7A6855] mb-2 leading-tight"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
-                {project.title}
+                {project.title.includes("(") ? (
+                  <>
+                    {project.title.split("(")[0].trim()}
+                    <span className="block text-2xl sm:text-3xl font-normal italic text-[#8A6D4F] mt-0.5">
+                      ({project.title.split("(")[1]}
+                    </span>
+                  </>
+                ) : (
+                  project.title
+                )}
               </h1>
-              <p className="text-sm sm:text-base text-[#5C5146] leading-relaxed max-w-lg mx-auto">
+              <p className="text-xs sm:text-sm text-[#5C5146] leading-relaxed max-w-md mx-auto">
                 {project.description}
               </p>
             </div>
@@ -248,7 +257,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             {introImgs[2] && (
               <div
                 onClick={() => setGalleryIdx(2)}
-                className="overflow-hidden bg-[#DCD4C8] aspect-[16/10] cursor-pointer shadow-md mt-3 md:mt-4"
+                className="overflow-hidden bg-[#DCD4C8] aspect-[16/10] md:aspect-auto md:flex-1 min-h-0 cursor-pointer shadow-md mt-2 md:mt-3"
               >
                 <img
                   src={introImgs[2]}
@@ -260,11 +269,11 @@ const ProjectDetail = ({ forcedSlug }) => {
           </div>
 
           {/* Right Column: 2-up on mobile, stacked on desktop */}
-          <div className="md:col-span-3 grid grid-cols-2 md:flex md:flex-col gap-3 md:gap-5 order-3">
+          <div className="md:col-span-3 grid grid-cols-2 md:flex md:flex-col gap-3 md:gap-4 order-3 min-h-0">
             {introImgs[3] && (
               <div
                 onClick={() => setGalleryIdx(3)}
-                className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] cursor-pointer shadow-sm"
+                className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:h-[36%] cursor-pointer shadow-sm"
               >
                 <img
                   src={introImgs[3]}
@@ -276,7 +285,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             {introImgs[4] && (
               <div
                 onClick={() => setGalleryIdx(4)}
-                className="overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[260px] cursor-pointer shadow-sm"
+                className="overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:flex-1 min-h-0 cursor-pointer shadow-sm"
               >
                 <img
                   src={introImgs[4]}
