@@ -15,33 +15,26 @@ import WoodFrame from "../component/WoodFrame";
 gsap.registerPlugin(ScrollTrigger);
 
 function Layout() {
-  const [activeCategory, setActiveCategory] = useState("All");
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const [estimateText, setEstimateText] = useState("");
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const mainRef = useRef(null);
-  const trackRef = useRef(null);
-  const projectsSectionRef = useRef(null);
-  const stRef = useRef(null);
+  const scrollerRef = useRef(null);
+  const cardRefs = useRef([]);
 
   const goToProjectIndex = (targetIdx) => {
-    const total = filteredProjects.length;
-    if (total <= 1 || !stRef.current) return;
+    const total = PROJECTS.length;
     const clamped = Math.max(0, Math.min(total - 1, targetIdx));
-    const st = stRef.current;
-    const targetScrollY = st.start + (st.end - st.start) * (clamped / (total - 1));
-    if (window.__lenis) {
-      window.__lenis.scrollTo(targetScrollY, { duration: 0.9 });
-    } else {
-      window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+    setActiveProjectIdx(clamped);
+    const card = cardRefs.current[clamped];
+    if (card) {
+      card.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
     }
   };
-
-  const categories = ["All", "Residential", "Commercial", "Hospitality"];
-  const filteredProjects =
-    activeCategory === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === activeCategory);
 
   useEffect(() => {
     if (!pdfPreviewOpen) return;
@@ -51,10 +44,6 @@ function Layout() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [pdfPreviewOpen]);
-
-  useEffect(() => {
-    setActiveProjectIdx(0);
-  }, [activeCategory]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -80,38 +69,6 @@ function Layout() {
         },
       });
 
-      // GSAP Horizontal Scroll for Cinema Curved Portfolio (starts from middle)
-      const track = trackRef.current;
-      const section = projectsSectionRef.current;
-      if (track && section) {
-        const getScrollAmount = () =>
-          Math.max(0, track.scrollWidth - window.innerWidth);
-
-        const tween = gsap.to(track, {
-          x: () => -getScrollAmount(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 56px",
-            end: () => `+=${Math.max(400, getScrollAmount())}`,
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const total = filteredProjects.length;
-              if (total > 1) {
-                const idx = Math.min(
-                  total - 1,
-                  Math.max(0, Math.round(self.progress * (total - 1)))
-                );
-                setActiveProjectIdx(idx);
-              }
-            },
-          },
-        });
-        stRef.current = tween.scrollTrigger;
-      }
-
       // Hardware items slide in on scroll
       gsap.fromTo(
         ".gsap-hardware-box",
@@ -131,7 +88,25 @@ function Layout() {
     }, mainRef);
 
     return () => ctx.revert();
-  }, [activeCategory]);
+  }, []);
+
+  const handleHorizontalScroll = () => {
+    const container = scrollerRef.current;
+    if (!container) return;
+    const center = container.scrollLeft + container.clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    cardRefs.current.forEach((card, idx) => {
+      if (!card) return;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(center - cardCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveProjectIdx(closestIdx);
+  };
 
   return (
     <div
@@ -222,53 +197,32 @@ function Layout() {
         </div>
       </section>
 
-      {/* PROJECTS — CINEMA CURVED HORIZONTAL SHOWCASE (STARTS CENTERED) */}
+      {/* PROJECTS — SMOOTH CINEMA CURVED SHOWCASE (NO PIN STICKINESS, NO BLACK LINE) */}
       <section
         id="projects"
-        ref={projectsSectionRef}
-        className="py-8 md:py-10 bg-white overflow-hidden"
+        className="py-10 md:py-14 bg-white overflow-hidden"
       >
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-gray-200 mb-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-0.5">
-                Portfolio • Scroll to Explore
-              </p>
-              <h2
-                className="text-3xl sm:text-4xl font-semibold text-[#141210]"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
-              >
-                Completed Projects
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-6">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`text-sm font-medium pb-1 transition ${
-                    activeCategory === cat
-                      ? "text-[#141210] border-b-2 border-[#9A6B3A]"
-                      : "text-gray-500 hover:text-[#141210]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 mb-5 flex items-baseline justify-between">
+          <h2
+            className="text-2xl sm:text-3xl font-semibold text-[#141210]"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            Projects
+          </h2>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A6B3A] font-medium">
+            Scroll to explore
+          </p>
         </div>
 
-        {/* Cinema Curved Stage */}
-        <div className="relative w-full overflow-hidden bg-[#0E0C0A] py-2">
+        {/* Cinema Curved Stage (White background, zero straight black edge lines) */}
+        <div className="relative w-full overflow-hidden bg-white">
           {/* Working Left & Right Arrow Buttons */}
           <button
             type="button"
             onClick={() => goToProjectIndex(activeProjectIdx - 1)}
             disabled={activeProjectIdx === 0}
             aria-label="Previous project"
-            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-white/90 hover:bg-[#C89B6E] text-[#141210] shadow-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-white/95 hover:bg-[#C89B6E] text-[#141210] shadow-lg border border-gray-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -276,17 +230,18 @@ function Layout() {
           <button
             type="button"
             onClick={() => goToProjectIndex(activeProjectIdx + 1)}
-            disabled={activeProjectIdx === filteredProjects.length - 1}
+            disabled={activeProjectIdx === PROJECTS.length - 1}
             aria-label="Next project"
-            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-white/90 hover:bg-[#C89B6E] text-[#141210] shadow-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-white/95 hover:bg-[#C89B6E] text-[#141210] shadow-lg border border-gray-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
+
           {/* Top Concave Cinema Curve + Metallic Shine Border */}
           <svg
             viewBox="0 0 1440 64"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute top-0 left-0 w-full h-10 md:h-16 z-20"
+            className="pointer-events-none absolute -top-[1px] left-0 w-full h-10 md:h-14 z-20"
             aria-hidden="true"
           >
             <defs>
@@ -298,28 +253,30 @@ function Layout() {
                 <stop offset="100%" stopColor="#6E4320" />
               </linearGradient>
             </defs>
-            <path d="M0,0 L1440,0 L1440,4 Q720,64 0,4 Z" fill="#FFFFFF" />
+            <path d="M0,0 L1440,0 L1440,2 Q720,62 0,2 Z" fill="#FFFFFF" />
             <path
-              d="M0,4 Q720,64 1440,4"
+              d="M0,2 Q720,62 1440,2"
               fill="none"
               stroke="url(#metalShineTop)"
-              strokeWidth="4"
+              strokeWidth="3.5"
             />
           </svg>
 
-          {/* Horizontal Track — starts centered in the middle, frameless large cinema photos */}
+          {/* Smooth Horizontal Scroll Strip — starts centered in the middle */}
           <div
-            ref={trackRef}
-            className="flex gap-5 md:gap-7 w-max items-center pl-[7vw] sm:pl-[19vw] md:pl-[23vw] lg:pl-[26vw] pr-[7vw] sm:pr-[19vw] md:pr-[23vw] lg:pr-[26vw]"
+            ref={scrollerRef}
+            onScroll={handleHorizontalScroll}
+            className="flex gap-5 md:gap-7 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar items-center pl-[7vw] sm:pl-[19vw] md:pl-[23vw] lg:pl-[26vw] pr-[7vw] sm:pr-[19vw] md:pr-[23vw] lg:pr-[26vw]"
           >
-            {filteredProjects.map((project, idx) => (
+            {PROJECTS.map((project, idx) => (
               <Link
                 key={project.slug}
+                ref={(el) => (cardRefs.current[idx] = el)}
                 to={`/project/${project.slug}`}
-                className={`w-[86vw] sm:w-[62vw] md:w-[54vw] lg:w-[48vw] h-[34vh] sm:h-[48vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-black transition-all duration-500 ${
+                className={`w-[86vw] sm:w-[62vw] md:w-[54vw] lg:w-[48vw] h-[34vh] sm:h-[48vh] md:h-[56vh] shrink-0 snap-center group relative overflow-hidden bg-gray-100 transition-all duration-500 ${
                   idx === activeProjectIdx
                     ? "opacity-100 scale-100"
-                    : "opacity-60 scale-[0.97] hover:opacity-90"
+                    : "opacity-65 scale-[0.97] hover:opacity-95"
                 }`}
               >
                 <img
@@ -328,7 +285,7 @@ function Layout() {
                   loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/25 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/15 pointer-events-none" />
               </Link>
             ))}
           </div>
@@ -337,7 +294,7 @@ function Layout() {
           <svg
             viewBox="0 0 1440 64"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute bottom-0 left-0 w-full h-10 md:h-16 z-20"
+            className="pointer-events-none absolute -bottom-[1px] left-0 w-full h-10 md:h-14 z-20"
             aria-hidden="true"
           >
             <defs>
@@ -349,22 +306,22 @@ function Layout() {
                 <stop offset="100%" stopColor="#6E4320" />
               </linearGradient>
             </defs>
-            <path d="M0,60 Q720,0 1440,60 L1440,64 L0,64 Z" fill="#FFFFFF" />
+            <path d="M0,62 Q720,2 1440,62 L1440,64 L0,64 Z" fill="#FFFFFF" />
             <path
-              d="M0,60 Q720,0 1440,60"
+              d="M0,62 Q720,2 1440,62"
               fill="none"
               stroke="url(#metalShineBottom)"
-              strokeWidth="4"
+              strokeWidth="3.5"
             />
           </svg>
         </div>
 
         {/* Active Project Details Below the Bottom Curve */}
-        <div className="max-w-3xl mx-auto px-6 pt-3 text-center min-h-[120px]">
+        <div className="max-w-3xl mx-auto px-6 pt-3 text-center min-h-[116px]">
           <AnimatePresence mode="wait">
-            {filteredProjects[activeProjectIdx] && (
+            {PROJECTS[activeProjectIdx] && (
               <motion.div
-                key={filteredProjects[activeProjectIdx].slug}
+                key={PROJECTS[activeProjectIdx].slug}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
@@ -372,23 +329,23 @@ function Layout() {
               >
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-1">
                   {String(activeProjectIdx + 1).padStart(2, "0")} •{" "}
-                  {filteredProjects[activeProjectIdx].category} •{" "}
-                  {filteredProjects[activeProjectIdx].location}
+                  {PROJECTS[activeProjectIdx].category} •{" "}
+                  {PROJECTS[activeProjectIdx].location}
                 </p>
                 <h3
                   className="text-2xl sm:text-3xl font-semibold text-[#141210] mb-1.5"
                   style={{ fontFamily: "'Cormorant Garamond', serif" }}
                 >
-                  {filteredProjects[activeProjectIdx].title}
+                  {PROJECTS[activeProjectIdx].title}
                 </h3>
                 <p className="text-sm text-gray-600 mb-3">
-                  {filteredProjects[activeProjectIdx].summary} —{" "}
+                  {PROJECTS[activeProjectIdx].summary} —{" "}
                   <span className="font-medium text-[#141210]">
-                    {filteredProjects[activeProjectIdx].area}
+                    {PROJECTS[activeProjectIdx].area}
                   </span>
                 </p>
                 <Link
-                  to={`/project/${filteredProjects[activeProjectIdx].slug}`}
+                  to={`/project/${PROJECTS[activeProjectIdx].slug}`}
                   className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] font-semibold text-[#141210] border-b border-[#9A6B3A] pb-0.5 hover:text-[#9A6B3A] transition"
                 >
                   View Project <ArrowUpRight className="w-3.5 h-3.5" />
