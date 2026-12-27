@@ -150,14 +150,12 @@ export const PROJECTS = [
     "location": "Ghodbunder Road, Thane",
     "area": "2 & 3 BHK Apartments",
     "partner": "Sudarshan Builders",
-    "cover": "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_09.png",
+    "cover": "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_01.jpg",
     "summary": "Direct residential project for 2 & 3 BHK apartments in Thane.",
     "description": "Direct residential project for Sudarshan Builders on Ghodbunder Road, Thane, covering carpentry and interior fittings for 2 & 3 BHK apartments.",
     "images": [
-      "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_09.png",
-      "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_13.png",
-      "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_03.png",
-      "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_01.jpg"
+      "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_01.jpg",
+      "/portfolio/sudarshan_sky_garden/page_20_sudarshan_sky_garden_page_19_img_07.jpg"
     ]
   },
   {
