@@ -1,17 +1,17 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Phone, MapPin, Download, Eye, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Phone, MapPin, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import Contact from "./Contact";
 import Footer from "../component/Footer";
 import TopNavbar from "../component/TopNavbar";
-import ThreePlyScene from "../component/ThreePlyScene";
 import BudgetCalculator from "../component/BudgetCalculator";
-import WoodFrame from "../component/WoodFrame";
 import PaperToPerfection from "../component/PaperToPerfection";
+
+const ThreePlyScene = lazy(() => import("../component/ThreePlyScene"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -139,6 +139,8 @@ function Layout() {
         <img
           src={PROJECTS[0].cover}
           alt="Sundar Bhanwar Juhu Carpentry Interior"
+          fetchPriority="high"
+          decoding="async"
           className="gsap-hero-bg absolute inset-0 w-full h-[115%] object-cover -top-[5%]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/20" />
@@ -352,7 +354,9 @@ function Layout() {
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5">
-            <ThreePlyScene />
+            <Suspense fallback={<div className="w-full h-80 sm:h-96" />}>
+              <ThreePlyScene />
+            </Suspense>
           </div>
 
           <div className="lg:col-span-7">

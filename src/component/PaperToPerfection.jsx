@@ -61,17 +61,36 @@ const PaperToPerfection = () => {
     };
     setCanvasSize();
 
-    for (let i = 0; i < totalFrames; i++) {
-      const img = new Image();
-      const num = String(i + 1).padStart(3, "0");
-      img.src = `/frames/${folder}/frame_${num}.webp`;
-      if (i === 0) {
-        img.onload = () => {
-          drawCover(ctx, img, canvas.width, canvas.height);
-        };
+    const loadRemainingFrames = () => {
+      for (let i = 1; i < totalFrames; i++) {
+        if (images[i]) continue;
+        const img = new Image();
+        const num = String(i + 1).padStart(3, "0");
+        img.src = `/frames/${folder}/frame_${num}.webp`;
+        images[i] = img;
       }
-      images[i] = img;
-    }
+    };
+
+    // Load frame 1 immediately for instant paint; defer remaining frames until near viewport or idle
+    const firstImg = new Image();
+    firstImg.src = `/frames/${folder}/frame_001.webp`;
+    firstImg.onload = () => {
+      drawCover(ctx, firstImg, canvas.width, canvas.height);
+    };
+    images[0] = firstImg;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          loadRemainingFrames();
+          io.disconnect();
+        }
+      },
+      { rootMargin: "900px" }
+    );
+    io.observe(section);
+
+    const idleTimer = setTimeout(loadRemainingFrames, 1200);
 
     // 1. Reveals right at the top edge below Hero bottom and glides into center
     let enterTween;
@@ -126,6 +145,8 @@ const PaperToPerfection = () => {
     window.addEventListener("resize", setCanvasSize);
 
     return () => {
+      io.disconnect();
+      clearTimeout(idleTimer);
       enterTween?.scrollTrigger?.kill();
       enterTween?.kill();
       tween.scrollTrigger?.kill();
