@@ -4,8 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TOTAL_FRAMES = 90;
-
 const drawCover = (ctx, img, canvasW, canvasH) => {
   if (!img || !img.complete || !img.naturalWidth) return;
   const imgRatio = img.naturalWidth / img.naturalHeight;
@@ -30,7 +28,7 @@ const drawCover = (ctx, img, canvasW, canvasH) => {
 const PaperToPerfection = () => {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
-  const quoteRef = useRef(null);
+  const titleRef = useRef(null);
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 768 : false
   );
@@ -44,23 +42,26 @@ const PaperToPerfection = () => {
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
-    const quote = quoteRef.current;
+    const titleEl = titleRef.current;
     if (!section || !canvas) return;
 
     const ctx = canvas.getContext("2d");
     const folder = isMobile ? "mobile" : "desktop";
-    const images = new Array(TOTAL_FRAMES);
+    const totalFrames = isMobile ? 75 : 90;
+    const images = new Array(totalFrames);
     const state = { frame: 0 };
 
     const setCanvasSize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
+      const w = section.clientWidth || window.innerWidth;
+      const h = section.clientHeight || window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
       drawCover(ctx, images[Math.round(state.frame)], canvas.width, canvas.height);
     };
     setCanvasSize();
 
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
+    for (let i = 0; i < totalFrames; i++) {
       const img = new Image();
       const num = String(i + 1).padStart(3, "0");
       img.src = `/frames/${folder}/frame_${num}.webp`;
@@ -72,49 +73,59 @@ const PaperToPerfection = () => {
       images[i] = img;
     }
 
-    // 1. Quote glides in smoothly as the section enters from the bottom
+    // 1. Big 3D gold title rises from below into the center as section enters
     let enterTween;
-    if (quote) {
+    if (titleEl) {
       enterTween = gsap.fromTo(
-        quote,
-        { y: 36, opacity: 0 },
+        titleEl,
+        { y: 80, scale: 0.9, opacity: 0 },
         {
           y: 0,
+          scale: 1,
           opacity: 1,
           ease: "power2.out",
           scrollTrigger: {
             trigger: section,
             start: "top 95%",
-            end: "top 25%",
+            end: "top top",
             scrub: true,
           },
         }
       );
     }
 
-    // 2. Pinned frame-by-frame scrubbing; quote disappears smoothly as frames start moving
+    // 2. Pinned frame-by-frame scrubbing; title moves down & shrinks to bottom then fades out
     const tween = gsap.to(state, {
-      frame: TOTAL_FRAMES - 1,
+      frame: totalFrames - 1,
       snap: "frame",
       ease: "none",
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: "+=3200",
+        end: isMobile ? "+=1500" : "+=2500",
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
         scrub: 0.35,
         onUpdate: (self) => {
-          if (quote) {
-            const fadeOut = Math.max(0, 1 - self.progress / 0.08);
-            quote.style.opacity = String(fadeOut);
-            quote.style.transform = `translateY(${(1 - fadeOut) * -28}px)`;
+          if (!titleEl) return;
+          const p = self.progress;
+          if (p <= 0.16) {
+            const t = p / 0.16;
+            const moveDownY = t * (window.innerHeight * 0.35);
+            const shrink = 1 - t * 0.55;
+            titleEl.style.opacity = "1";
+            titleEl.style.transform = `translateY(${moveDownY}px) scale(${shrink})`;
+          } else {
+            const fade = Math.max(0, 1 - (p - 0.16) / 0.1);
+            const moveDownY = window.innerHeight * 0.35;
+            titleEl.style.opacity = String(fade);
+            titleEl.style.transform = `translateY(${moveDownY}px) scale(0.45)`;
           }
         },
       },
       onUpdate: () => {
-        const idx = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(state.frame)));
+        const idx = Math.min(totalFrames - 1, Math.max(0, Math.round(state.frame)));
         drawCover(ctx, images[idx], canvas.width, canvas.height);
       },
     });
@@ -134,26 +145,27 @@ const PaperToPerfection = () => {
     <section
       id="craft-process"
       ref={sectionRef}
-      className="relative w-full h-[100svh] overflow-hidden bg-white"
+      className="relative w-full h-[100dvh] overflow-hidden bg-black"
     >
-      <canvas ref={canvasRef} className="w-full h-full block" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 
-      {/* Intro Quote — appears on entry over white paper frame, fades out smoothly as animation starts */}
-      <div
-        ref={quoteRef}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center z-10"
-      >
-        <div className="max-w-2xl bg-white/75 backdrop-blur-sm px-6 py-5 border border-[#D8CBB8]/70 shadow-sm">
-          <p className="text-[11px] uppercase tracking-[0.26em] text-[#9A6B3A] font-semibold mb-2">
-            From Paper to Perfection
-          </p>
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[#141210] leading-tight"
-            style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          >
-            From blueprint to built space — we deliver every detail.
-          </h2>
-        </div>
+      {/* 3D Metallic Gold Title — No Box Background */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center z-10">
+        <h2
+          ref={titleRef}
+          className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide leading-tight select-none"
+          style={{
+            fontFamily: "'Cormorant Garamond', serif",
+            background:
+              "linear-gradient(145deg, #7A4E24 0%, #DFB576 28%, #FFF4D6 50%, #C89B6E 72%, #6E431B 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            filter:
+              "drop-shadow(0 3px 0 rgba(78, 45, 16, 0.55)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25))",
+          }}
+        >
+          From Paper to Perfection
+        </h2>
       </div>
     </section>
   );
