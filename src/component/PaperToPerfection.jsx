@@ -73,12 +73,12 @@ const PaperToPerfection = () => {
       images[i] = img;
     }
 
-    // 1. Big 3D gold title rises from below into the center as section enters
+    // 1. Reveals right below Hero bottom and glides into center as section fills screen
     let enterTween;
     if (titleEl) {
       enterTween = gsap.fromTo(
         titleEl,
-        { y: 80, scale: 0.9, opacity: 0 },
+        { y: () => -window.innerHeight * 0.36, scale: 0.92, opacity: 0.15 },
         {
           y: 0,
           scale: 1,
@@ -94,7 +94,7 @@ const PaperToPerfection = () => {
       );
     }
 
-    // 2. Pinned frame-by-frame scrubbing; title moves down & shrinks to bottom then fades out
+    // 2. Pinned frame-by-frame scrubbing; title shrinks to bottom and STAYS visible until video ends
     const tween = gsap.to(state, {
       frame: totalFrames - 1,
       snap: "frame",
@@ -110,18 +110,11 @@ const PaperToPerfection = () => {
         onUpdate: (self) => {
           if (!titleEl) return;
           const p = self.progress;
-          if (p <= 0.16) {
-            const t = p / 0.16;
-            const moveDownY = t * (window.innerHeight * 0.35);
-            const shrink = 1 - t * 0.55;
-            titleEl.style.opacity = "1";
-            titleEl.style.transform = `translateY(${moveDownY}px) scale(${shrink})`;
-          } else {
-            const fade = Math.max(0, 1 - (p - 0.16) / 0.1);
-            const moveDownY = window.innerHeight * 0.35;
-            titleEl.style.opacity = String(fade);
-            titleEl.style.transform = `translateY(${moveDownY}px) scale(0.45)`;
-          }
+          const t = Math.min(1, p / 0.18);
+          const moveDownY = t * (window.innerHeight * 0.36);
+          const shrink = 1 - t * 0.52;
+          titleEl.style.opacity = "1";
+          titleEl.style.transform = `translateY(${moveDownY}px) scale(${shrink})`;
         },
       },
       onUpdate: () => {
@@ -149,23 +142,27 @@ const PaperToPerfection = () => {
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 
-      {/* 3D Metallic Gold Title — No Box Background */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center z-10">
-        <h2
-          ref={titleRef}
-          className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide leading-tight select-none"
-          style={{
-            fontFamily: "'Cormorant Garamond', serif",
-            background:
-              "linear-gradient(145deg, #7A4E24 0%, #DFB576 28%, #FFF4D6 50%, #C89B6E 72%, #6E431B 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            filter:
-              "drop-shadow(0 3px 0 rgba(78, 45, 16, 0.55)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25))",
-          }}
-        >
-          From Paper to Perfection
-        </h2>
+      {/* High-Contrast 3D Metallic Gold Title — "From" on top, "Paper to Perfection" on one line */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center z-10">
+        <div ref={titleRef} className="select-none">
+          <p className="text-[11px] sm:text-xs uppercase tracking-[0.34em] font-bold text-[#6E431B] mb-1 drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]">
+            From
+          </p>
+          <h2
+            className="text-[1.9rem] sm:text-5xl md:text-7xl font-bold tracking-wide leading-none whitespace-nowrap"
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              background:
+                "linear-gradient(145deg, #47260D 0%, #9E6930 28%, #E2B674 50%, #8A5724 72%, #3B1E08 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              filter:
+                "drop-shadow(0 2px 0 rgba(58, 30, 8, 0.7)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28))",
+            }}
+          >
+            Paper to Perfection
+          </h2>
+        </div>
       </div>
     </section>
   );
