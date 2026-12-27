@@ -180,45 +180,10 @@ function Layout() {
         </div>
       </section>
 
-      {/* ABOUT + THREE.JS 3D PLYWOOD STACK (WARM WOOD VENEER FINISH) */}
-      <section
-        id="about"
-        className="relative py-16 md:py-20 border-y border-[#D8CBB8] overflow-hidden"
-        style={{
-          backgroundColor: "#EFE5D6",
-          backgroundImage:
-            "radial-gradient(ellipse at 20% 20%, rgba(255,250,242,0.75) 0%, transparent 60%), linear-gradient(115deg, rgba(168,118,68,0.08) 0%, rgba(239,229,214,0.35) 50%, rgba(142,96,52,0.1) 100%)",
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5">
-            <ThreePlyScene />
-          </div>
+      {/* FROM PAPER TO PERFECTION — FRAME-BY-FRAME VIDEO ON SCROLL */}
+      <PaperToPerfection />
 
-          <div className="lg:col-span-7">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-2">
-              About Us
-            </p>
-            <h2
-              className="text-3xl sm:text-4xl font-semibold leading-tight text-[#141210] mb-4"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
-            >
-              25+ years of carpentry and turnkey contracting.
-            </h2>
-            <p className="text-gray-700 leading-relaxed mb-4">
-              From 7-story bungalows in Juhu and 4 BHK flats in Oshiwara to
-              corporate offices in Andheri and Powai, we work with Marine Ply,
-              Teak Veneer, and custom joinery built to last.
-            </p>
-            <p className="text-sm text-gray-500">
-              Worked with: Garnet Interior Pvt. Ltd. • Raghuvir Interiors Pvt. •
-              Kaya Infra • Sudarshan Builders • Onshore Construction
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* PROJECTS — SMOOTH VERTICAL-TO-HORIZONTAL CINEMA SHOWCASE */}
+      {/* PROJECTS — SMOOTH GSAP PINNED CINEMA SHOWCASE */}
       <section
         id="projects"
         ref={projectsSectionRef}
@@ -375,8 +340,43 @@ function Layout() {
         </div>
       </section>
 
-      {/* FROM PAPER TO PERFECTION — 3D CARPENTRY ROOM ON SCROLL */}
-      <PaperToPerfection />
+      {/* ABOUT US (BELOW PORTFOLIO) + THREE.JS 3D PLYWOOD STACK (WARM WOOD VENEER FINISH) */}
+      <section
+        id="about"
+        className="relative py-16 md:py-20 border-y border-[#D8CBB8] overflow-hidden"
+        style={{
+          backgroundColor: "#EFE5D6",
+          backgroundImage:
+            "radial-gradient(ellipse at 20% 20%, rgba(255,250,242,0.75) 0%, transparent 60%), linear-gradient(115deg, rgba(168,118,68,0.08) 0%, rgba(239,229,214,0.35) 50%, rgba(142,96,52,0.1) 100%)",
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5">
+            <ThreePlyScene />
+          </div>
+
+          <div className="lg:col-span-7">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-2">
+              About Us
+            </p>
+            <h2
+              className="text-3xl sm:text-4xl font-semibold leading-tight text-[#141210] mb-4"
+              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            >
+              25+ years of carpentry and turnkey contracting.
+            </h2>
+            <p className="text-gray-700 leading-relaxed mb-4">
+              From 7-story bungalows in Juhu and 4 BHK flats in Oshiwara to
+              corporate offices in Andheri and Powai, we work with Marine Ply,
+              Teak Veneer, and custom joinery built to last.
+            </p>
+            <p className="text-sm text-gray-500">
+              Worked with: Garnet Interior Pvt. Ltd. • Raghuvir Interiors Pvt. •
+              Kaya Infra • Sudarshan Builders • Onshore Construction
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* SQ. FT. BUDGET CALCULATOR */}
       <BudgetCalculator onSelectEstimate={setEstimateText} />
