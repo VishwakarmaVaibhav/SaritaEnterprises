@@ -144,19 +144,19 @@ function Layout() {
       {/* FULL-BLEED ARCHITECTURAL HERO */}
       <section
         id="hero"
-        className="relative min-h-[68vh] md:min-h-[76vh] flex items-end pb-10 md:pb-14 pt-20 overflow-hidden bg-[#141210]"
+        className="relative min-h-[86vh] md:min-h-[92vh] flex items-end pb-10 md:pb-14 pt-20 overflow-hidden bg-[#141210]"
       >
         <img
           src={PROJECTS[0].cover}
           alt="Sundar Bhanwar Juhu Carpentry Interior"
           className="gsap-hero-bg absolute inset-0 w-full h-[115%] object-cover -top-[5%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/20" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full">
-          <div className="max-w-2xl">
+          <div className="max-w-xl">
             <h1
-              className="gsap-hero-text text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold leading-[1.03] text-white mb-5"
+              className="gsap-hero-text text-4xl sm:text-5xl lg:text-[4.25rem] font-semibold leading-[1.03] text-white mb-3"
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
             >
               Carpentry &amp;{" "}
@@ -164,41 +164,25 @@ function Layout() {
               Interiors.
             </h1>
 
-            <p className="gsap-hero-text text-base sm:text-lg text-gray-200 leading-relaxed max-w-xl mb-8">
-              We build custom woodwork, modular furniture, and complete interiors
-              for homes, offices, and hotels across Mumbai &amp; Thane — backed
-              by our hardware and electrical store in Mira Road.
+            <p className="gsap-hero-text text-sm sm:text-base text-gray-200/95 leading-relaxed max-w-md mb-5">
+              Custom woodwork and complete interiors across Mumbai &amp; Thane.
             </p>
 
-            <div className="gsap-hero-text flex flex-wrap items-center gap-6">
+            <div className="gsap-hero-text flex flex-wrap items-center gap-5">
               <a
                 href="#projects"
-                className="px-7 py-3.5 bg-[#C89B6E] hover:bg-[#b58657] text-[#141210] text-xs uppercase tracking-[0.18em] font-bold transition inline-flex items-center gap-2"
+                className="px-6 py-2.5 bg-[#C89B6E] hover:bg-[#b58657] text-[#141210] text-xs uppercase tracking-[0.18em] font-bold transition inline-flex items-center gap-2"
               >
                 See Our Work
                 <ArrowUpRight className="w-4 h-4" />
               </a>
-              <a
-                href="#calculator"
-                className="text-sm font-medium text-white border-b border-white/70 pb-0.5 hover:text-[#E0B284] hover:border-[#E0B284] transition"
-              >
-                Budget Calculator
-              </a>
-              <a
-                href="/SARITA-ENTERPRISES-PORTFOLIO.pdf"
-                download="Sarita-Enterprises-Portfolio.pdf"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E0B284] hover:text-white transition"
-              >
-                <Download className="w-4 h-4" />
-                Portfolio PDF
-              </a>
               <button
                 type="button"
                 onClick={() => setPdfPreviewOpen(true)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-200 hover:text-white transition"
+                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-medium text-white/90 hover:text-[#E0B284] transition"
               >
-                <Eye className="w-4 h-4" />
-                Preview PDF
+                <Eye className="w-3.5 h-3.5" />
+                Portfolio PDF
               </button>
             </div>
           </div>
