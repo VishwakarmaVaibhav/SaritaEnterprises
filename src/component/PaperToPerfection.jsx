@@ -73,12 +73,12 @@ const PaperToPerfection = () => {
       images[i] = img;
     }
 
-    // 1. Reveals right below Hero bottom and glides into center as section fills screen
+    // 1. Reveals right below Hero bottom and glides into center as section reaches below navbar
     let enterTween;
     if (titleEl) {
       enterTween = gsap.fromTo(
         titleEl,
-        { y: () => -window.innerHeight * 0.36, scale: 0.92, opacity: 0.15 },
+        { y: () => -window.innerHeight * 0.32, scale: 0.92, opacity: 0.15 },
         {
           y: 0,
           scale: 1,
@@ -87,31 +87,31 @@ const PaperToPerfection = () => {
           scrollTrigger: {
             trigger: section,
             start: "top 95%",
-            end: "top top",
-            scrub: true,
+            end: "top 56px",
+            scrub: 1.2,
           },
         }
       );
     }
 
-    // 2. Pinned frame-by-frame scrubbing; title shrinks to bottom and STAYS visible until video ends
+    // 2. Soft-touch pinned frame-by-frame scrubbing cleanly below the 56px navbar
     const tween = gsap.to(state, {
       frame: totalFrames - 1,
       snap: "frame",
       ease: "none",
       scrollTrigger: {
         trigger: section,
-        start: "top top",
+        start: "top 56px",
         end: isMobile ? "+=1500" : "+=2500",
         pin: true,
         pinSpacing: true,
-        anticipatePin: 1,
-        scrub: 0.35,
+        anticipatePin: 0.4,
+        scrub: 1.2,
         onUpdate: (self) => {
           if (!titleEl) return;
           const p = self.progress;
           const t = Math.min(1, p / 0.18);
-          const moveDownY = t * (window.innerHeight * 0.36);
+          const moveDownY = t * (window.innerHeight * 0.32);
           const shrink = 1 - t * 0.52;
           titleEl.style.opacity = "1";
           titleEl.style.transform = `translateY(${moveDownY}px) scale(${shrink})`;
@@ -138,7 +138,7 @@ const PaperToPerfection = () => {
     <section
       id="craft-process"
       ref={sectionRef}
-      className="relative w-full h-[100dvh] overflow-hidden bg-black"
+      className="relative w-full h-[calc(100dvh-56px)] overflow-hidden bg-black"
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 

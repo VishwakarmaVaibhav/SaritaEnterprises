@@ -82,12 +82,12 @@ function Layout() {
           ease: "none",
           scrollTrigger: {
             trigger: section,
-            start: "center center",
+            start: "top 64px",
             end: () => `+=${Math.max(600, getMaxShift())}`,
             pin: true,
             pinSpacing: true,
-            anticipatePin: 1,
-            scrub: 0.8,
+            anticipatePin: 0.4,
+            scrub: 1.2,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               const total = PROJECTS.length;
