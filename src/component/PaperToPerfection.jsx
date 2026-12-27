@@ -73,12 +73,12 @@ const PaperToPerfection = () => {
       images[i] = img;
     }
 
-    // 1. Reveals right below Hero bottom and glides into center as section reaches below navbar
+    // 1. Reveals right at the top edge below Hero bottom and glides into center
     let enterTween;
     if (titleEl) {
       enterTween = gsap.fromTo(
         titleEl,
-        { y: () => -window.innerHeight * 0.32, scale: 0.92, opacity: 0.15 },
+        { y: () => -window.innerHeight * 0.44, scale: 0.94, opacity: 0.85 },
         {
           y: 0,
           scale: 1,
@@ -86,7 +86,7 @@ const PaperToPerfection = () => {
           ease: "power2.out",
           scrollTrigger: {
             trigger: section,
-            start: "top 95%",
+            start: "top 100%",
             end: "top 56px",
             scrub: 1.2,
           },
@@ -149,7 +149,7 @@ const PaperToPerfection = () => {
             From
           </p>
           <h2
-            className="text-[1.9rem] sm:text-5xl md:text-7xl font-bold tracking-wide leading-none whitespace-nowrap"
+            className="text-[2.2rem] sm:text-5xl md:text-7xl font-bold tracking-normal sm:tracking-wide leading-none whitespace-nowrap"
             style={{
               fontFamily: "'Cormorant Garamond', serif",
               background:
