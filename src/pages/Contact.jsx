@@ -7,6 +7,9 @@ import WoodFrame from "../component/WoodFrame";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Replace with your Google reCAPTCHA v2 Site Key from https://www.google.com/recaptcha/admin/create
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
+
 const Contact = ({ prefillMessage = "" }) => {
   const [data, setData] = useState({
     name: "",
@@ -85,6 +88,15 @@ const Contact = ({ prefillMessage = "" }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (RECAPTCHA_SITE_KEY && window.grecaptcha) {
+      const token = window.grecaptcha.getResponse();
+      if (!token) {
+        setStatus("captcha");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     setStatus(null);
 
@@ -107,6 +119,9 @@ const Contact = ({ prefillMessage = "" }) => {
       }
 
       setData({ name: "", email: "", phone: "", message: "" });
+      if (RECAPTCHA_SITE_KEY && window.grecaptcha) {
+        window.grecaptcha.reset();
+      }
       setStatus("success");
     } catch (err) {
       console.error("Error submitting the form:", err.message);
@@ -263,6 +278,15 @@ const Contact = ({ prefillMessage = "" }) => {
               />
             </div>
 
+            {RECAPTCHA_SITE_KEY && (
+              <div className="gsap-form-field">
+                <div
+                  className="g-recaptcha"
+                  data-sitekey={RECAPTCHA_SITE_KEY}
+                />
+              </div>
+            )}
+
             <div className="gsap-form-field flex items-center justify-between gap-4">
               <button
                 type="submit"
@@ -275,6 +299,11 @@ const Contact = ({ prefillMessage = "" }) => {
               {status === "success" && (
                 <span className="text-sm text-green-700 font-medium">
                   Thank you. We will get back to you soon.
+                </span>
+              )}
+              {status === "captcha" && (
+                <span className="text-sm text-amber-700 font-medium">
+                  Please complete the reCAPTCHA verification.
                 </span>
               )}
               {status === "error" && (

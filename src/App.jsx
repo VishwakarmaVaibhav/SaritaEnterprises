@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./pages/Navbar.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
+import Legal from "./pages/Legal.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,6 +89,8 @@ const App = () => {
           <Route path="/Goyal" element={<ProjectDetail forcedSlug="goyal-residency" />} />
           <Route path="/Sundar" element={<ProjectDetail forcedSlug="sundar-bhanwar" />} />
           <Route path="/GreenValley" element={<ProjectDetail forcedSlug="sudarshan-sky-garden" />} />
+          <Route path="/terms" element={<Legal type="terms" />} />
+          <Route path="/privacy" element={<Legal type="privacy" />} />
         </Routes>
       </div>
     </BrowserRouter>

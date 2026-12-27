@@ -9,4 +9,6 @@
   <url><loc>https://saritaenterprises.vercel.app/project/bhallas-mansion</loc><priority>0.8</priority></url>
   <url><loc>https://saritaenterprises.vercel.app/project/sudarshan-sky-garden</loc><priority>0.8</priority></url>
   <url><loc>https://saritaenterprises.vercel.app/project/onshore</loc><priority>0.8</priority></url>
+  <url><loc>https://saritaenterprises.vercel.app/terms</loc><priority>0.4</priority></url>
+  <url><loc>https://saritaenterprises.vercel.app/privacy</loc><priority>0.4</priority></url>
 </urlset>
