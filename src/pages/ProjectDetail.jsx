@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeft, MapPin, Building2, Ruler } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, MapPin, Building2, Ruler, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import TopNavbar from "../component/TopNavbar";
 import Footer from "../component/Footer";
@@ -34,10 +35,23 @@ const ProjectDetail = ({ forcedSlug }) => {
   const activeSlug = forcedSlug || slug;
   const project = PROJECTS.find((p) => p.slug === activeSlug) || PROJECTS[0];
   const containerRef = useRef(null);
+  const headerRef = useRef(null);
+
+  const [showStickyInfo, setShowStickyInfo] = useState(false);
+  const [galleryIdx, setGalleryIdx] = useState(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!headerRef.current) return;
+      const rect = headerRef.current.getBoundingClientRect();
+      setShowStickyInfo(rect.bottom < 70);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Smooth reveal for each story frame and editorial block on scroll
       gsap.utils.toArray(".gsap-story-item").forEach((el) => {
         gsap.fromTo(
           el,
@@ -55,7 +69,6 @@ const ProjectDetail = ({ forcedSlug }) => {
         );
       });
 
-      // Subtle Lenis-synced parallax movement on framed images
       gsap.utils.toArray(".gsap-story-parallax").forEach((el, i) => {
         gsap.to(el, {
           yPercent: i % 2 === 0 ? -5 : 5,
@@ -73,12 +86,55 @@ const ProjectDetail = ({ forcedSlug }) => {
     return () => ctx.revert();
   }, [activeSlug]);
 
+  const prevPhoto = (e) => {
+    e.stopPropagation();
+    setGalleryIdx((i) => (i === 0 ? project.images.length - 1 : i - 1));
+  };
+
+  const nextPhoto = (e) => {
+    e.stopPropagation();
+    setGalleryIdx((i) => (i === project.images.length - 1 ? 0 : i + 1));
+  };
+
   return (
     <div ref={containerRef} className="min-h-screen bg-white text-[#141210]">
       <TopNavbar />
 
+      {/* Compact Sticky Project Bar Below Navbar on Scroll */}
+      <AnimatePresence>
+        {showStickyInfo && (
+          <motion.div
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -20, opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed top-14 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E2D9CC] px-6 lg:px-10 h-10 flex items-center justify-between"
+          >
+            <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 truncate">
+                <span
+                  className="text-sm sm:text-base font-semibold text-[#141210] truncate"
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                >
+                  {project.title}
+                </span>
+                <span className="hidden sm:inline text-xs text-gray-500">
+                  • {project.location} • {project.area}
+                </span>
+              </div>
+              <button
+                onClick={() => navigate("/#contact")}
+                className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#9A6B3A] hover:text-[#141210] shrink-0"
+              >
+                Enquire
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Project Header */}
-      <section className="max-w-7xl mx-auto px-6 lg:px-10 pt-24 pb-10">
+      <section ref={headerRef} className="max-w-7xl mx-auto px-6 lg:px-10 pt-24 pb-10">
         <Link
           to="/#projects"
           className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-gray-500 hover:text-[#9A6B3A] transition font-semibold mb-6"
@@ -133,7 +189,7 @@ const ProjectDetail = ({ forcedSlug }) => {
         </div>
       </section>
 
-      {/* Luxury Editorial Story-Scroll Showcase (No Uniform Grid, Fits Screen) */}
+      {/* Luxury Editorial Story-Scroll Showcase */}
       <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-24 space-y-16 md:space-y-24">
         {project.images.map((src, idx) => {
           const note =
@@ -141,7 +197,6 @@ const ProjectDetail = ({ forcedSlug }) => {
               ? CHAPTER_NOTES[Math.floor(idx / 2 - 1) % CHAPTER_NOTES.length]
               : null;
 
-          // Alternate centered hero-fit, left-aligned, and right-aligned editorial frames
           const alignClass =
             idx % 3 === 0
               ? "max-w-5xl mx-auto"
@@ -168,7 +223,10 @@ const ProjectDetail = ({ forcedSlug }) => {
                 </div>
               )}
 
-              <div className={`gsap-story-item ${alignClass}`}>
+              <div
+                className={`gsap-story-item ${alignClass} cursor-pointer`}
+                onClick={() => setGalleryIdx(idx)}
+              >
                 <div className="gsap-story-parallax">
                   <WoodFrame>
                     <div className="overflow-hidden bg-gray-100 max-h-[70vh] flex items-center justify-center">
@@ -182,13 +240,114 @@ const ProjectDetail = ({ forcedSlug }) => {
                   </WoodFrame>
                 </div>
                 <p className="text-[11px] uppercase tracking-[0.18em] text-gray-400 mt-3 text-right">
-                  {String(idx + 1).padStart(2, "0")} / {project.title}
+                  {String(idx + 1).padStart(2, "0")} / {project.title} — Tap to Preview
                 </p>
               </div>
             </React.Fragment>
           );
         })}
       </section>
+
+      {/* Apple Photos / iOS Gallery Style Preview */}
+      <AnimatePresence>
+        {galleryIdx !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setGalleryIdx(null)}
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col justify-between select-none"
+          >
+            {/* Top Bar */}
+            <div className="flex items-center justify-between px-4 sm:px-8 h-14 text-white/90">
+              <span className="text-xs font-medium tracking-wider">
+                {galleryIdx + 1} of {project.images.length}
+              </span>
+              <span className="text-xs font-semibold truncate max-w-[50%]">
+                {project.title}
+              </span>
+              <button
+                onClick={() => setGalleryIdx(null)}
+                aria-label="Close gallery"
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Main Zoomed Photo */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex-1 flex items-center justify-center px-2 sm:px-12 overflow-hidden"
+            >
+              <button
+                onClick={prevPhoto}
+                aria-label="Previous photo"
+                className="hidden sm:flex absolute left-4 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white transition z-10"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+
+              <motion.img
+                key={project.images[galleryIdx]}
+                src={project.images[galleryIdx]}
+                alt={`${project.title} preview ${galleryIdx + 1}`}
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.94, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 280, damping: 26 }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -50) {
+                    setGalleryIdx((i) =>
+                      i === project.images.length - 1 ? 0 : i + 1
+                    );
+                  } else if (info.offset.x > 50) {
+                    setGalleryIdx((i) =>
+                      i === 0 ? project.images.length - 1 : i - 1
+                    );
+                  }
+                }}
+                className="max-h-[70vh] max-w-full object-contain rounded-lg shadow-2xl cursor-grab active:cursor-grabbing"
+              />
+
+              <button
+                onClick={nextPhoto}
+                aria-label="Next photo"
+                className="hidden sm:flex absolute right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white transition z-10"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Apple Photos Style Bottom Thumbnail Scrubber */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="px-4 py-4 flex items-center gap-1.5 overflow-x-auto justify-start sm:justify-center bg-black/60 border-t border-white/10"
+            >
+              {project.images.map((thumb, i) => (
+                <button
+                  key={thumb}
+                  onClick={() => setGalleryIdx(i)}
+                  className={`shrink-0 transition-all duration-200 overflow-hidden rounded-sm ${
+                    i === galleryIdx
+                      ? "w-14 h-12 ring-2 ring-white scale-105 opacity-100"
+                      : "w-9 h-11 opacity-45 hover:opacity-80"
+                  }`}
+                >
+                  <img
+                    src={thumb}
+                    alt={`Thumbnail ${i + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </div>

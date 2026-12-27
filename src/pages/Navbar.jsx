@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Phone, MapPin, Download, Eye, X } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import Contact from "./Contact";
@@ -15,6 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 function Layout() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const [estimateText, setEstimateText] = useState("");
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const mainRef = useRef(null);
@@ -26,6 +28,10 @@ function Layout() {
     activeCategory === "All"
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === activeCategory);
+
+  useEffect(() => {
+    setActiveProjectIdx(0);
+  }, [activeCategory]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -51,23 +57,33 @@ function Layout() {
         },
       });
 
-      // GSAP Horizontal Scroll for Portfolio
+      // GSAP Horizontal Scroll for Cinema Curved Portfolio (starts from middle)
       const track = trackRef.current;
       const section = projectsSectionRef.current;
       if (track && section) {
         const getScrollAmount = () =>
-          Math.max(0, track.scrollWidth - window.innerWidth + 80);
+          Math.max(0, track.scrollWidth - window.innerWidth);
 
         gsap.to(track, {
           x: () => -getScrollAmount(),
           ease: "none",
           scrollTrigger: {
             trigger: section,
-            start: "top 64px",
-            end: () => `+=${getScrollAmount()}`,
+            start: "top 56px",
+            end: () => `+=${Math.max(400, getScrollAmount())}`,
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const total = filteredProjects.length;
+              if (total > 1) {
+                const idx = Math.min(
+                  total - 1,
+                  Math.max(0, Math.round(self.progress * (total - 1)))
+                );
+                setActiveProjectIdx(idx);
+              }
+            },
           },
         });
       }
@@ -198,16 +214,16 @@ function Layout() {
         </div>
       </section>
 
-      {/* PROJECTS — GSAP HORIZONTAL SCROLL WOODEN-FRAMED SHOWCASE */}
+      {/* PROJECTS — CINEMA CURVED HORIZONTAL SHOWCASE (STARTS CENTERED) */}
       <section
         id="projects"
         ref={projectsSectionRef}
         className="py-8 md:py-10 bg-white overflow-hidden"
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-gray-200 mb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-gray-200 mb-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-1">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-0.5">
                 Portfolio • Scroll to Explore
               </p>
               <h2
@@ -236,18 +252,48 @@ function Layout() {
           </div>
         </div>
 
-        <div className="pl-6 lg:pl-10">
+        {/* Cinema Curved Stage */}
+        <div className="relative w-full overflow-hidden py-4">
+          {/* Top Concave Cinema Curve + Metallic Shine Border */}
+          <svg
+            viewBox="0 0 1440 64"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute top-0 left-0 w-full h-10 md:h-14 z-20"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="metalShineTop" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#6E4320" />
+                <stop offset="28%" stopColor="#D9B17E" />
+                <stop offset="50%" stopColor="#FFF7E8" />
+                <stop offset="72%" stopColor="#C89B6E" />
+                <stop offset="100%" stopColor="#6E4320" />
+              </linearGradient>
+            </defs>
+            <path d="M0,0 L1440,0 L1440,4 Q720,64 0,4 Z" fill="#FFFFFF" />
+            <path
+              d="M0,4 Q720,64 1440,4"
+              fill="none"
+              stroke="url(#metalShineTop)"
+              strokeWidth="4"
+            />
+          </svg>
+
+          {/* Horizontal Track — starts centered in the middle */}
           <div
             ref={trackRef}
-            className="flex gap-8 w-max items-stretch pr-16"
+            className="flex gap-8 md:gap-12 w-max items-center pl-[calc(50vw-150px)] sm:pl-[calc(50vw-200px)] md:pl-[calc(50vw-230px)] pr-[calc(50vw-150px)] sm:pr-[calc(50vw-200px)] md:pr-[calc(50vw-230px)]"
           >
             {filteredProjects.map((project, idx) => (
               <Link
                 key={project.slug}
                 to={`/project/${project.slug}`}
-                className="w-[82vw] sm:w-[400px] md:w-[440px] shrink-0 group bg-white border border-gray-200 hover:border-[#7B4F2B] transition shadow-md hover:shadow-xl overflow-hidden flex flex-col"
+                className={`w-[300px] sm:w-[400px] md:w-[460px] shrink-0 group transition-all duration-500 ${
+                  idx === activeProjectIdx
+                    ? "scale-100 opacity-100"
+                    : "scale-95 opacity-75 hover:opacity-100"
+                }`}
               >
-                {/* Traditional Carved Wooden Frame + Matting */}
                 <WoodFrame>
                   <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
                     <img
@@ -258,32 +304,73 @@ function Layout() {
                     />
                   </div>
                 </WoodFrame>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#9A6B3A] font-semibold mb-1">
-                      {String(idx + 1).padStart(2, "0")} • {project.category} •{" "}
-                      {project.location}
-                    </p>
-                    <h3
-                      className="text-2xl font-semibold text-[#141210] group-hover:text-[#9A6B3A] transition mb-1.5"
-                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                    >
-                      {project.title}
-                    </h3>
-                    <p className="text-sm text-gray-600 line-clamp-2">
-                      {project.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                    <span>{project.area}</span>
-                    <ArrowUpRight className="w-4 h-4 text-[#9A6B3A]" />
-                  </div>
-                </div>
               </Link>
             ))}
           </div>
+
+          {/* Bottom Concave Cinema Curve + Metallic Shine Border */}
+          <svg
+            viewBox="0 0 1440 64"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 left-0 w-full h-10 md:h-14 z-20"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="metalShineBottom" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#6E4320" />
+                <stop offset="28%" stopColor="#C89B6E" />
+                <stop offset="50%" stopColor="#FFF7E8" />
+                <stop offset="72%" stopColor="#D9B17E" />
+                <stop offset="100%" stopColor="#6E4320" />
+              </linearGradient>
+            </defs>
+            <path d="M0,60 Q720,0 1440,60 L1440,64 L0,64 Z" fill="#FFFFFF" />
+            <path
+              d="M0,60 Q720,0 1440,60"
+              fill="none"
+              stroke="url(#metalShineBottom)"
+              strokeWidth="4"
+            />
+          </svg>
+        </div>
+
+        {/* Active Project Details Below the Bottom Curve */}
+        <div className="max-w-3xl mx-auto px-6 pt-3 text-center min-h-[120px]">
+          <AnimatePresence mode="wait">
+            {filteredProjects[activeProjectIdx] && (
+              <motion.div
+                key={filteredProjects[activeProjectIdx].slug}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+              >
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A6B3A] font-semibold mb-1">
+                  {String(activeProjectIdx + 1).padStart(2, "0")} •{" "}
+                  {filteredProjects[activeProjectIdx].category} •{" "}
+                  {filteredProjects[activeProjectIdx].location}
+                </p>
+                <h3
+                  className="text-2xl sm:text-3xl font-semibold text-[#141210] mb-1.5"
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                >
+                  {filteredProjects[activeProjectIdx].title}
+                </h3>
+                <p className="text-sm text-gray-600 mb-3">
+                  {filteredProjects[activeProjectIdx].summary} —{" "}
+                  <span className="font-medium text-[#141210]">
+                    {filteredProjects[activeProjectIdx].area}
+                  </span>
+                </p>
+                <Link
+                  to={`/project/${filteredProjects[activeProjectIdx].slug}`}
+                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] font-semibold text-[#141210] border-b border-[#9A6B3A] pb-0.5 hover:text-[#9A6B3A] transition"
+                >
+                  View Project <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 
