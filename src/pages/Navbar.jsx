@@ -44,6 +44,15 @@ function Layout() {
       : PROJECTS.filter((p) => p.category === activeCategory);
 
   useEffect(() => {
+    if (!pdfPreviewOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setPdfPreviewOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pdfPreviewOpen]);
+
+  useEffect(() => {
     setActiveProjectIdx(0);
   }, [activeCategory]);
 
@@ -323,7 +332,7 @@ function Layout() {
               <Link
                 key={project.slug}
                 to={`/project/${project.slug}`}
-                className={`w-[86vw] sm:w-[62vw] md:w-[54vw] lg:w-[48vw] h-[44vh] sm:h-[50vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-black transition-all duration-500 ${
+                className={`w-[86vw] sm:w-[62vw] md:w-[54vw] lg:w-[48vw] h-[34vh] sm:h-[48vh] md:h-[56vh] shrink-0 group relative overflow-hidden bg-black transition-all duration-500 ${
                   idx === activeProjectIdx
                     ? "opacity-100 scale-100"
                     : "opacity-60 scale-[0.97] hover:opacity-90"

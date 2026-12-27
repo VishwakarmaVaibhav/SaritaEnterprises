@@ -21,6 +21,34 @@ const ProjectDetail = ({ forcedSlug }) => {
   const [showStickyInfo, setShowStickyInfo] = useState(false);
   const [galleryIdx, setGalleryIdx] = useState(null);
 
+  const imgs = project.images;
+  const introImgs = imgs.slice(0, 5);
+  const remaining = imgs.slice(5);
+  const spreads = [];
+  for (let i = 0; i < remaining.length; i += 5) {
+    spreads.push({
+      offset: 5 + i,
+      items: remaining.slice(i, i + 5),
+    });
+  }
+
+  useEffect(() => {
+    if (galleryIdx === null) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setGalleryIdx(null);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setGalleryIdx((i) => (i === 0 ? imgs.length - 1 : i - 1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setGalleryIdx((i) => (i === imgs.length - 1 ? 0 : i + 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [galleryIdx, imgs.length]);
+
   useEffect(() => {
     const onScroll = () => {
       if (!headerRef.current) return;
@@ -83,21 +111,6 @@ const ProjectDetail = ({ forcedSlug }) => {
 
     return () => ctx.revert();
   }, [activeSlug]);
-
-  // Split images into Canva-style spreads:
-  // Spread 0: 5 images (2 left, 1 wide center, 2 right)
-  // Middle spreads: 5 images each (1 tall portrait + 2 wide + 2 square/post)
-  // Last spread: up to 3 images
-  const imgs = project.images;
-  const introImgs = imgs.slice(0, 5);
-  const remaining = imgs.slice(5);
-  const spreads = [];
-  for (let i = 0; i < remaining.length; i += 5) {
-    spreads.push({
-      offset: 5 + i,
-      items: remaining.slice(i, i + 5),
-    });
-  }
 
   const prevPhoto = (e) => {
     e.stopPropagation();
@@ -173,11 +186,11 @@ const ProjectDetail = ({ forcedSlug }) => {
         </div>
       </div>
 
-      {/* SPREAD 1: CANVA HERO COLLAGE (LEFT PORTRAITS + CENTER TITLE & WIDE + RIGHT PORTRAITS) */}
-      <section className="gsap-spread max-w-7xl mx-auto px-6 lg:px-10 pt-4 pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-          {/* Left Column: Small Landscape + Tall Portrait */}
-          <div className="md:col-span-3 flex flex-col gap-5">
+      {/* SPREAD 1: CANVA HERO COLLAGE (MOBILE-OPTIMIZED + DESKTOP SPREAD) */}
+      <section className="gsap-spread max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 pb-12 md:pb-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-stretch">
+          {/* Left Column: 2-up on mobile, stacked on desktop */}
+          <div className="md:col-span-3 grid grid-cols-2 md:flex md:flex-col gap-3 md:gap-5 order-2 md:order-1">
             {introImgs[0] && (
               <div
                 onClick={() => setGalleryIdx(0)}
@@ -193,7 +206,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             {introImgs[1] && (
               <div
                 onClick={() => setGalleryIdx(1)}
-                className="overflow-hidden bg-[#DCD4C8] flex-1 min-h-[260px] cursor-pointer shadow-sm"
+                className="overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[260px] cursor-pointer shadow-sm"
               >
                 <img
                   src={introImgs[1]}
@@ -204,14 +217,14 @@ const ProjectDetail = ({ forcedSlug }) => {
             )}
           </div>
 
-          {/* Center Column: Sarita Enterprises + Project Title + Description + Wide Landscape */}
-          <div className="md:col-span-6 flex flex-col justify-between text-center px-2 sm:px-4">
-            <div className="gsap-spread-title py-4">
-              <p className="text-xs uppercase tracking-[0.24em] text-[#8A6D4F] font-semibold mb-2">
+          {/* Center Column: Title first on mobile */}
+          <div className="md:col-span-6 flex flex-col justify-between text-center px-1 sm:px-4 order-1 md:order-2">
+            <div className="gsap-spread-title py-2 md:py-4">
+              <p className="text-xs uppercase tracking-[0.24em] text-[#8A6D4F] font-semibold mb-1.5">
                 Sarita Enterprises
               </p>
               <h1
-                className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#7A6855] mb-4 leading-tight"
+                className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#7A6855] mb-3 leading-tight"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
                 {project.title}
@@ -224,7 +237,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             {introImgs[2] && (
               <div
                 onClick={() => setGalleryIdx(2)}
-                className="overflow-hidden bg-[#DCD4C8] aspect-[16/10] cursor-pointer shadow-md mt-4"
+                className="overflow-hidden bg-[#DCD4C8] aspect-[16/10] cursor-pointer shadow-md mt-3 md:mt-4"
               >
                 <img
                   src={introImgs[2]}
@@ -235,8 +248,8 @@ const ProjectDetail = ({ forcedSlug }) => {
             )}
           </div>
 
-          {/* Right Column: Small Landscape + Tall Portrait */}
-          <div className="md:col-span-3 flex flex-col gap-5">
+          {/* Right Column: 2-up on mobile, stacked on desktop */}
+          <div className="md:col-span-3 grid grid-cols-2 md:flex md:flex-col gap-3 md:gap-5 order-3">
             {introImgs[3] && (
               <div
                 onClick={() => setGalleryIdx(3)}
@@ -252,7 +265,7 @@ const ProjectDetail = ({ forcedSlug }) => {
             {introImgs[4] && (
               <div
                 onClick={() => setGalleryIdx(4)}
-                className="overflow-hidden bg-[#DCD4C8] flex-1 min-h-[260px] cursor-pointer shadow-sm"
+                className="overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[260px] cursor-pointer shadow-sm"
               >
                 <img
                   src={introImgs[4]}
@@ -266,7 +279,7 @@ const ProjectDetail = ({ forcedSlug }) => {
       </section>
 
       {/* SUBSEQUENT CANVA SPREADS: GLIDING HEADING + TALL PORTRAIT + STACKED LANDSCAPES & POSTS */}
-      <div className="space-y-20 pb-24">
+      <div className="space-y-14 md:space-y-20 pb-20">
         {spreads.map((spread, sIdx) => {
           const items = spread.items;
           const baseIdx = spread.offset;
@@ -275,27 +288,27 @@ const ProjectDetail = ({ forcedSlug }) => {
           return (
             <section
               key={baseIdx}
-              className="gsap-spread max-w-7xl mx-auto px-6 lg:px-10 pt-8 border-t border-[#D8CFC2]"
+              className="gsap-spread max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 md:pt-8 border-t border-[#D8CFC2]"
             >
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-stretch">
                 {/* Gliding Heading Column */}
                 <div
-                  className={`md:col-span-3 flex flex-col justify-between py-2 ${
+                  className={`md:col-span-3 flex md:flex-col items-baseline md:items-start justify-between py-1 md:py-2 ${
                     isReversed ? "md:order-3" : "md:order-1"
                   }`}
                 >
-                  <p className="text-xs uppercase tracking-[0.22em] text-[#8A6D4F] font-semibold">
+                  <p className="hidden md:block text-xs uppercase tracking-[0.22em] text-[#8A6D4F] font-semibold">
                     Sarita Enterprises
                   </p>
 
-                  <div className="gsap-spread-title md:sticky md:top-32 my-6">
+                  <div className="gsap-spread-title md:sticky md:top-32 md:my-6">
                     <h2
-                      className="text-3xl sm:text-4xl font-semibold text-[#7A6855] leading-tight"
+                      className="text-2xl sm:text-3xl md:text-4xl font-semibold text-[#7A6855] leading-tight"
                       style={{ fontFamily: "'Cormorant Garamond', serif" }}
                     >
                       {project.title}
                     </h2>
-                    <p className="text-xs uppercase tracking-[0.16em] text-[#8A6D4F] mt-2">
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#8A6D4F] mt-1">
                       {project.location}
                     </p>
                   </div>
@@ -314,7 +327,7 @@ const ProjectDetail = ({ forcedSlug }) => {
                   {items[0] && (
                     <div
                       onClick={() => setGalleryIdx(baseIdx)}
-                      className="gsap-photo-float overflow-hidden bg-[#DCD4C8] h-full min-h-[380px] md:min-h-[520px] cursor-pointer shadow-sm"
+                      className="gsap-photo-float overflow-hidden bg-[#DCD4C8] aspect-[4/3] md:aspect-auto md:h-full md:min-h-[520px] cursor-pointer shadow-sm"
                     >
                       <img
                         src={items[0]}
@@ -328,7 +341,7 @@ const ProjectDetail = ({ forcedSlug }) => {
 
                 {/* Right Stack: 2 Wide Landscapes + 2 Post/Square Photos */}
                 <div
-                  className={`md:col-span-5 flex flex-col gap-4 ${
+                  className={`md:col-span-5 flex flex-col gap-3 md:gap-4 ${
                     isReversed ? "md:order-2" : "md:order-3"
                   }`}
                 >
