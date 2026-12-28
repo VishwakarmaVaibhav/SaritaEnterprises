@@ -105,7 +105,7 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href="https://maps.app.goo.gl/JJab1cnMCcJhzHYEA"
+                  href="https://share.google/uqnzIvux46uTay003"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.16em] text-[#C89B6E] hover:text-[#F6F2EB] transition pt-1"

@@ -11,6 +11,7 @@ import TopNavbar from "../component/TopNavbar";
 import BudgetCalculator from "../component/BudgetCalculator";
 import PaperToPerfection from "../component/PaperToPerfection";
 import WoodFrame from "../component/WoodFrame";
+import ReviewPromptModal from "../component/ReviewPromptModal";
 
 const ThreePlyScene = lazy(() => import("../component/ThreePlyScene"));
 
@@ -149,12 +150,19 @@ function Layout() {
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full">
           <div className="max-w-5xl">
             <h1
-              className="gsap-hero-text text-[1.65rem] sm:text-5xl lg:text-[4rem] font-semibold leading-[1.08] text-white mb-4 whitespace-nowrap"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              className="gsap-hero-text text-[1.65rem] sm:text-5xl lg:text-[4rem] font-bold leading-[1.08] mb-4 whitespace-nowrap"
+              style={{
+                fontFamily: "'Cormorant Garamond', serif",
+                background:
+                  "linear-gradient(145deg, #FFFFFF 0%, #FFF7E4 38%, #E6BC82 68%, #C48E4D 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                filter:
+                  "drop-shadow(0 2px 0 rgba(36, 20, 8, 0.75)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45))",
+              }}
             >
               Carpentry &amp;{" "}
-              <span className="italic font-normal text-[#E0B284]">Turnkey</span>{" "}
-              Interiors.
+              <span className="italic font-semibold">Turnkey</span> Interiors.
             </h1>
 
             <p className="gsap-hero-text md:hidden text-sm text-gray-200/95 leading-relaxed max-w-md mb-5">
@@ -420,15 +428,23 @@ function Layout() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-sm text-[#141210] font-medium">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-[#141210] font-medium">
               <a
-                href="https://maps.app.goo.gl/JJab1cnMCcJhzHYEA"
+                href="https://share.google/uqnzIvux46uTay003"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#141210] text-white text-xs uppercase tracking-[0.16em] hover:bg-[#9A6B3A] transition"
               >
                 <MapPin className="w-4 h-4" />
                 Open Google Profile
+              </a>
+              <a
+                href="https://www.google.com/search?q=sarita+enterprises+mira+road&ie=UTF-8#lrd=0x3be7b19b8e5b2e3b:0x98618decc7270633,3,,,,"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs uppercase tracking-[0.16em] font-semibold text-[#9A6B3A] border-b border-[#9A6B3A] pb-0.5 hover:text-[#141210] hover:border-[#141210] transition"
+              >
+                Write a Review
               </a>
               <a
                 href="#contact"
@@ -440,7 +456,7 @@ function Layout() {
             </div>
           </div>
 
-          <div className="md:col-span-6">
+          <div className="md:col-span-6 space-y-4">
             <WoodFrame>
               <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100">
                 <iframe
@@ -453,12 +469,34 @@ function Layout() {
                 />
               </div>
             </WoodFrame>
+
+            {/* Google Business Profile Preview Card */}
+            <a
+              href="https://share.google/uqnzIvux46uTay003"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-4 p-4 bg-[#FAF7F2] border border-[#D8CBB8] hover:border-[#9A6B3A] transition group"
+            >
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A6B3A] font-semibold">
+                  Google Business Profile
+                </p>
+                <p className="text-sm font-semibold text-[#141210] group-hover:text-[#9A6B3A] transition">
+                  Sarita Enterprises Electric &amp; Hardware Store
+                </p>
+                <p className="text-xs text-gray-500">
+                  Mira Road, Thane • Tap to view photos, hours &amp; directions
+                </p>
+              </div>
+              <ArrowUpRight className="w-5 h-5 text-[#9A6B3A] shrink-0" />
+            </a>
           </div>
         </div>
       </section>
 
       <Contact prefillMessage={estimateText} />
       <Footer />
+      <ReviewPromptModal />
     </div>
   );
 }
