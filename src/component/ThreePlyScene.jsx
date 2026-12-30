@@ -175,16 +175,33 @@ const ThreePlyScene = ({ triggerId = "#about" }) => {
     };
     window.addEventListener("resize", onResize);
 
-    let animId;
+    let animId = null;
+    let isVisible = false;
     const animate = () => {
+      if (!isVisible) return;
       animId = requestAnimationFrame(animate);
       group.rotation.y += 0.0018;
       renderer.render(scene, camera);
     };
-    animate();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((e) => e.isIntersecting);
+        if (isVisible) {
+          if (!animId) animate();
+        } else if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    io.observe(container);
+    renderer.render(scene, camera);
 
     return () => {
-      cancelAnimationFrame(animId);
+      io.disconnect();
+      if (animId) cancelAnimationFrame(animId);
       st.kill();
       window.removeEventListener("resize", onResize);
       birchTex.dispose();

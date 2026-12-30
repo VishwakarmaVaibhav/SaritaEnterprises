@@ -54,11 +54,11 @@ const PaperToPerfection = () => {
     const state = { frame: 0 };
 
     const setCanvasSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       const w = section.clientWidth || window.innerWidth;
       const h = section.clientHeight || window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       drawCover(ctx, images[Math.round(state.frame)], canvas.width, canvas.height);
     };
     setCanvasSize();

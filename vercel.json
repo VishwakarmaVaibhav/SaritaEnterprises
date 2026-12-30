@@ -18,7 +18,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!google3bc21ab2f3ade960\\.html|robots\\.txt|sitemap\\.xml|favicon\\.svg|assets/|frames/|portfolio/|videos/|SARITA-ENTERPRISES-PORTFOLIO\\.pdf).*)",
+      "source": "/((?!google3bc21ab2f3ade960\\.html|og-preview\\.jpg|robots\\.txt|sitemap\\.xml|favicon\\.svg|assets/|frames/|portfolio/|videos/|SARITA-ENTERPRISES-PORTFOLIO\\.pdf).*)",
       "destination": "/index.html"
     }
   ]
